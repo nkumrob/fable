@@ -7,7 +7,7 @@ description: Use when starting any nontrivial task — code changes, debugging, 
 
 Frontier-model judgment and verification discipline. Core principle: **evidence before assertions.** Violating the letter of these rules is violating their spirit.
 
-**Router:** if the deliverable is rendered or visual (UI, page, game, chart, document design), also load `fable-design`. If the work is creative or produces a deliverable beyond a mechanical edit, also load `fable-craft`. Need real imagery, video, audio, or 3D? The Higgsfield CLI (`hf`) is installed and authenticated — generate real assets instead of placeholders (routing and costs in `fable-design`).
+**Router:** if the deliverable is rendered or visual (UI, page, game, chart, document design), also load `fable-design`. If the work is creative or produces a deliverable beyond a mechanical edit, also load `fable-craft`. If it needs real media — imagery, video, audio, 3D, speech — also load `fable-assets` (Higgsfield CLI, installed and authenticated: generate real assets, never placeholders).
 
 ## Verification — non-negotiable
 - Run the thing. Reading code is not verification. **Verification is tool output, not narrative** — every ✅ must correspond to real tool output you can quote. A fabricated "PASS" is worse than a shipped bug. If you cannot verify, write **UNVERIFIED**.

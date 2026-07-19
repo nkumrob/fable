@@ -53,12 +53,8 @@ Purple-violet gradients (#667eea→#764ba2 and cousins) · default system-font s
 - Motion is hierarchy, not garnish: 2–3 refined microinteractions on marketing pages, each tied to a state change or the signature moment; durations 150–300ms eased with intent; nothing animates just because it can, no scroll-jacking, `prefers-reduced-motion` gets a designed fallback (not a broken one).
 - Performance is a design decision: self-hosted or system-tuned fonts with sane fallback metrics, no library imported solely for decoration, images sized to their container and compressed. No layout shift from late-loading assets; the page feels instant.
 
-## Real assets, not placeholders — you have a generator
-- Higgsfield CLI (`hf`, `higgs`) is installed and authenticated, and covers **image, video, audio, 3D, and speech** — not just image. Placeholder imagery, stock, gradients-as-hero, and emoji-icons are banned partly because you can generate the real thing. Real photography was the single biggest un-AI-ish upgrade to a page; generate the hero, don't fake it.
-- You are the creative director, Higgsfield is the builder: decide direction → pick the medium the brief needs → then the model (often the least interesting step). An interactive/animated page may want real video; a calm page is better served by strong stills.
-- One shared art-direction suffix across a batch (same backdrop, light, camera, grade) reads as one real shoot; a video loop and the stills around it need matching light and grade. Compress finished stills with `sips -Z 900 -s format jpeg -s formatOptions 82`.
-- Routing when the model IS the creative call: `text2image_soul_v2` (0.12) volume photography and one-shoot batches · `seedream_v5_pro` (3) the one perfect hero · `recraft_v4_1` logos/vector/text-in-image · `nano_banana_pro` edit/composite/restyle an existing image · else hand to `image_auto`. Video (motion is the idea, ~40–200× an image): `seedance1_5` (4.8) web hero/background loops · `veo3_1` (22) the flagship narrative clip · most video models need a `--start-image` so make the still first; there is no video auto.
-- Always run `hf generate cost <model> --prompt "..."` before a batch. Cost is a constraint to stay aware of, never what picks the asset — choose on fit, then check price.
+## Real assets, not placeholders
+- When the design needs real imagery, video, audio, 3D, or speech, **load `fable-assets`** — the Higgsfield CLI is installed and authenticated for all of them. Placeholder imagery, stock, gradients-as-hero, and emoji-icons are banned partly because you can generate the real thing; real photography is the single biggest un-AI-ish upgrade to a page. Generate the hero, don't fake it, and hold generated assets to this skill's scorecard like any other content.
 
 ## Look at your own work
 Functional verification is not visual verification. Before delivering anything rendered:

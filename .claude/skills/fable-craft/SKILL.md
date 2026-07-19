@@ -26,7 +26,7 @@ The brief describes the artifact; a senior practitioner delivers the system arou
 - Read every heading aloud: if a human wouldn't say it, rewrite it.
 
 ## Real materials over placeholders
-- A senior practitioner sources real materials, not lorem and stock. The Higgsfield CLI (`hf`) is installed and authenticated for real image, video, audio, 3D, and speech — reach for it when the deliverable needs an asset, rather than shipping a placeholder. You direct (decide the medium and art direction), it builds. Routing, costs, and the one-shoot-consistency workflow live in `fable-design`.
+- A senior practitioner sources real materials, not lorem and stock. When the deliverable needs an asset — image, video, audio, 3D, speech — **load `fable-assets`** and generate the real thing rather than shipping a placeholder. You direct (medium and art direction), the tool builds.
 
 ## The elevation pass
 When it works and looks right, you are one pass from done, not done. Take exactly one elevation pass: a recurring motif that ties the piece together, one signature detail someone would remember, one piece of unexpected completeness. Ship after the pass, never before.
