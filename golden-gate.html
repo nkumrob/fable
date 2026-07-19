@@ -1,0 +1,3168 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>The Strait — Golden Gate conditions</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+<style>
+  :root{
+    --io:#c0362c;            /* International Orange, the real one */
+    --io-hi:#e4593f;
+    --slab:#101318;
+    --slab-2:#171b22;
+    --rule:#2b323c;
+    --ink:#e8e6e1;
+    --ink-dim:#7c8592;
+    --sea:#5f9ea0;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;overflow:hidden;background:#05070a}
+  body{
+    font-family:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+    color:var(--ink);
+    -webkit-font-smoothing:antialiased;
+    overscroll-behavior:none;
+  }
+  canvas{display:block;position:fixed;inset:0}
+
+  /* ---------- instrument panel ---------- */
+  #panel{
+    position:fixed; top:18px; left:18px; width:288px; z-index:10;
+    background:linear-gradient(180deg,rgba(16,19,24,.94),rgba(16,19,24,.88));
+    border:1px solid var(--rule);
+    backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px);
+    box-shadow:0 18px 50px rgba(0,0,0,.55);
+    transition:transform .35s cubic-bezier(.2,.8,.2,1);
+  }
+  #panel.closed{transform:translateX(calc(-100% + 40px))}
+
+  #head{
+    display:flex; align-items:flex-start; justify-content:space-between;
+    padding:14px 14px 12px; border-bottom:1px solid var(--rule);
+    background:
+      repeating-linear-gradient(90deg,var(--io) 0 2px,transparent 2px 9px) top/100% 3px no-repeat,
+      transparent;
+  }
+  #head h1{
+    font-family:"Archivo Black",Impact,sans-serif;
+    font-size:26px; line-height:.92; letter-spacing:-.01em; text-transform:uppercase;
+    margin-top:6px;
+  }
+  #head h1 em{font-style:normal;color:var(--io-hi);display:block;font-size:26px}
+  #head .sub{margin-top:7px;font-size:9.5px;letter-spacing:.22em;color:var(--ink-dim);text-transform:uppercase}
+  #fold{
+    background:none;border:1px solid var(--rule);color:var(--ink-dim);
+    width:24px;height:24px;cursor:pointer;font:inherit;font-size:12px;line-height:1;
+    flex:0 0 auto;margin-top:6px;
+  }
+  #fold:hover{border-color:var(--io);color:var(--io-hi)}
+
+  .grp{padding:13px 14px;border-bottom:1px solid var(--rule)}
+  .grp:last-child{border-bottom:none}
+
+  .row{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:7px}
+  .row label{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-dim)}
+  .val{font-size:15px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--ink)}
+  .val small{font-size:10px;color:var(--ink-dim);font-weight:400}
+
+  input[type=range]{
+    -webkit-appearance:none;appearance:none;width:100%;height:16px;background:transparent;cursor:pointer;
+  }
+  input[type=range]::-webkit-slider-runnable-track{
+    height:2px;background:var(--rule);
+  }
+  input[type=range]::-webkit-slider-thumb{
+    -webkit-appearance:none;width:9px;height:16px;background:var(--io);
+    margin-top:-7px;border:none;border-radius:0;
+    box-shadow:0 0 0 1px rgba(0,0,0,.6);
+  }
+  input[type=range]:hover::-webkit-slider-thumb{background:var(--io-hi)}
+  input[type=range]::-moz-range-track{height:2px;background:var(--rule)}
+  input[type=range]::-moz-range-thumb{width:9px;height:16px;background:var(--io);border:none;border-radius:0}
+  .ticks{display:flex;justify-content:space-between;font-size:8.5px;color:#4a515c;letter-spacing:.1em;margin-top:1px}
+
+  .seg{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--rule);border:1px solid var(--rule)}
+  .seg button{
+    background:var(--slab-2);border:none;color:var(--ink-dim);cursor:pointer;
+    font:inherit;font-size:10px;letter-spacing:.12em;text-transform:uppercase;
+    padding:9px 4px;transition:background .15s,color .15s;
+  }
+  .seg button:hover{background:#20252e;color:var(--ink)}
+  .seg button.on{background:var(--io);color:#fff}
+
+  .act{
+    display:block;width:100%;margin-top:8px;cursor:pointer;
+    background:var(--slab-2);border:1px solid var(--rule);color:var(--ink);
+    font:inherit;font-size:11px;letter-spacing:.16em;text-transform:uppercase;padding:10px;
+    text-align:left;position:relative;transition:border-color .15s,color .15s,background .15s;
+  }
+  .act:hover:not(:disabled){border-color:var(--io);color:var(--io-hi)}
+  .act:active:not(:disabled){background:var(--io);color:#fff;border-color:var(--io)}
+  .act .k{position:absolute;right:10px;top:50%;transform:translateY(-50%);font-size:9px;color:#4a515c;letter-spacing:.1em}
+  .act:disabled{opacity:.4;cursor:not-allowed}
+
+  #tod{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--io-hi)}
+  #hint{
+    position:fixed;right:18px;bottom:16px;z-index:10;text-align:right;
+    font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:#5a6270;line-height:1.9;
+    text-shadow:0 1px 6px #000;pointer-events:none;
+  }
+  #hint b{color:#8d97a5;font-weight:500}
+  #fps{
+    position:fixed;left:18px;bottom:16px;z-index:10;
+    font-size:9.5px;letter-spacing:.14em;color:#5a6270;text-shadow:0 1px 6px #000;pointer-events:none;
+  }
+  #boot{
+    position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;
+    background:#05070a;color:var(--ink-dim);font-size:11px;letter-spacing:.24em;text-transform:uppercase;
+    transition:opacity .7s ease; text-align:center; padding:24px;
+  }
+  #boot.gone{opacity:0;pointer-events:none}
+  #boot .bar{display:block;width:180px;height:1px;background:var(--rule);margin:14px auto 0;position:relative;overflow:hidden}
+  #boot .bar i{position:absolute;inset:0;background:var(--io);transform:translateX(-100%);animation:sweep 1.4s linear infinite}
+  @keyframes sweep{to{transform:translateX(100%)}}
+  @media (prefers-reduced-motion:reduce){#boot .bar i{animation:none;transform:none}}
+
+  @media (max-width:520px){
+    #panel{width:min(288px,calc(100vw - 36px));top:10px;left:10px}
+    #hint{display:none}
+  }
+</style>
+
+<div id="boot">Warming the strait<span class="bar"><i></i></span></div>
+
+<div id="panel">
+  <div id="head">
+    <div>
+      <h1>The<em>Strait</em></h1>
+      <div class="sub">Golden Gate &middot; live conditions</div>
+    </div>
+    <button id="fold" title="Collapse panel">&#10094;</button>
+  </div>
+
+  <div class="grp">
+    <div class="row"><label for="s-fog">Fog bank</label><div class="val" id="v-fog">35<small>%</small></div></div>
+    <input type="range" id="s-fog" min="0" max="100" value="35">
+    <div class="ticks"><span>Clear air</span><span>Socked in</span></div>
+  </div>
+
+  <div class="grp">
+    <div class="row"><label for="s-traffic">Traffic</label><div class="val" id="v-traffic">55<small>%</small></div></div>
+    <input type="range" id="s-traffic" min="0" max="100" value="55">
+    <div class="ticks"><span>Empty deck</span><span>Bumper to bumper</span></div>
+  </div>
+
+  <div class="grp">
+    <div class="row"><label for="s-waves">Sea state</label><div class="val" id="v-waves">30<small>%</small></div></div>
+    <input type="range" id="s-waves" min="0" max="100" value="30">
+    <div class="ticks"><span>Glassy</span><span>Storm</span></div>
+  </div>
+
+  <div class="grp">
+    <div class="row"><label for="s-time">Hour</label><div id="tod">Morning</div></div>
+    <input type="range" id="s-time" min="0" max="1000" value="240">
+    <div class="ticks"><span>Sunrise</span><span>Night</span></div>
+  </div>
+
+  <div class="grp">
+    <div class="row"><label>Weather</label></div>
+    <div class="seg" id="seg">
+      <button data-w="clear" class="on">Clear</button>
+      <button data-w="marine">Marine layer</button>
+      <button data-w="overcast">Overcast</button>
+      <button data-w="storm">Stormy</button>
+    </div>
+  </div>
+
+  <div class="grp">
+    <button class="act" id="b-whales">Send whales<span class="k" id="v-whales">0 in bay</span></button>
+    <button class="act" id="b-comet" disabled>Call a comet<span class="k" id="v-comet">after dusk</span></button>
+  </div>
+</div>
+
+<div id="hint">
+  <b>Drag</b> orbit &nbsp;·&nbsp; <b>Right-drag</b> pan &nbsp;·&nbsp; <b>Scroll</b> dolly
+</div>
+<div id="fps">—</div>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://unpkg.com/three@0.169.0/build/three.module.js",
+    "three/addons/": "https://unpkg.com/three@0.169.0/examples/jsm/"
+  }
+}
+</script>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   THE STRAIT — a Golden Gate weather desk.
+   Units are metres. The bridge runs along +Z (Marin north, Presidio south);
+   the strait — and therefore the fog, and the ships — runs along X, with the
+   Pacific at -X and the Bay at +X. Real proportions throughout:
+     main span 1280m · towers 227m · deck 67m · side spans 343m
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+const MAIN_HALF   = 640;    // half the 1280m main span → tower centres
+const SIDE_SPAN   = 343;    // tower → anchorage
+const ANCHOR_Z    = MAIN_HALF + SIDE_SPAN;   // 983
+const TOWER_TOP   = 227;
+const DECK_Y      = 67;     // roadway surface
+const DECK_HALF_W = 13.7;   // half of the 27.4m deck
+const CABLE_X     = 13.2;   // cable planes sit just inboard of the deck edge
+const MIDSPAN_Y   = DECK_Y + 8;              // cable low point, just above deck
+const SAG         = TOWER_TOP - MIDSPAN_Y;   // 152m of parabolic sag
+const ROAD_END    = 2700;   // approach roads run into tunnel portals here
+const TUNNEL_Z    = 2600;
+const LAND_R      = 20000;  // the world is a disc, not a rectangle — no clipped edges
+const SEA_R       = 24000;
+
+/* A polar grid: dense underfoot, coarse at the horizon, and round — which is
+   what stops the world reading as a square cut out of a bigger one. Used for
+   both the land and the sea.                                                  */
+function polarGrid(radius, rings, spokes, power){
+  const verts = [], idx = [];
+  verts.push(0, 0, 0);
+  for (let r = 1; r <= rings; r++){
+    const rad = radius * Math.pow(r / rings, power);
+    for (let s = 0; s < spokes; s++){
+      const a = (s / spokes) * Math.PI * 2;
+      verts.push(Math.cos(a) * rad, 0, Math.sin(a) * rad);
+    }
+  }
+  // Wound counter-clockwise seen from ABOVE, so the faces point up. Get this
+  // backwards and a horizontal disc is entirely back-facing: the sea silently
+  // vanishes and you spend an afternoon debugging its shader instead.
+  const ringStart = (r) => 1 + (r - 1) * spokes;
+  for (let s = 0; s < spokes; s++){                  // the fan at the centre
+    idx.push(0, ringStart(1) + (s + 1) % spokes, ringStart(1) + s);
+  }
+  for (let r = 1; r < rings; r++){
+    const a0 = ringStart(r), b0 = ringStart(r + 1);
+    for (let s = 0; s < spokes; s++){
+      const s1 = (s + 1) % spokes;
+      idx.push(a0 + s, b0 + s1, b0 + s);
+      idx.push(a0 + s, a0 + s1, b0 + s1);
+    }
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(verts, 3));
+  geo.setIndex(idx);
+  return geo;
+}
+
+/* mergeGeometries dies on an empty list and returns null on mismatched
+   attributes. Neither should ever take the whole scene down with it.          */
+function mergeParts(list, what){
+  if (!list.length){
+    console.warn(`[strait] "${what}" had nothing to merge — skipping it.`);
+    return new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(new Float32Array(3), 3));
+  }
+  // Extruded shapes come out non-indexed while primitives come out indexed;
+  // mergeGeometries refuses a mixed list, so level them first.
+  const indexedCount = list.filter(g => g.index).length;
+  if (indexedCount > 0 && indexedCount < list.length){
+    list = list.map(g => g.index ? g.toNonIndexed() : g);
+  }
+  const merged = mergeGeometries(list, false);
+  if (!merged){
+    console.warn(`[strait] "${what}" has mismatched vertex attributes — skipping it.`);
+    return new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(new Float32Array(3), 3));
+  }
+  return merged;
+}
+
+const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+const lerp  = (a, b, t) => a + (b - a) * t;
+const smoothstep = (e0, e1, x) => { const t = clamp((x - e0) / (e1 - e0), 0, 1); return t * t * (3 - 2 * t); };
+
+/* ── deterministic noise, mirrored in GLSL where the shaders need it ─────── */
+function hash2(x, y){ const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return s - Math.floor(s); }
+function vnoise(x, y){
+  const ix = Math.floor(x), iy = Math.floor(y), fx = x - ix, fy = y - iy;
+  const ux = fx * fx * (3 - 2 * fx), uy = fy * fy * (3 - 2 * fy);
+  const a = hash2(ix, iy), b = hash2(ix + 1, iy), c = hash2(ix, iy + 1), d = hash2(ix + 1, iy + 1);
+  return lerp(lerp(a, b, ux), lerp(c, d, ux), uy);
+}
+function fbm2(x, y, oct = 4){
+  let sum = 0, amp = 0.5, fx = x, fy = y;
+  for (let i = 0; i < oct; i++){ sum += amp * vnoise(fx, fy); fx *= 2.03; fy *= 2.01; amp *= 0.5; }
+  return sum;
+}
+
+/* ═══ THE STRAIT'S SHAPE ═══════════════════════════════════════════════════
+   channelHalf(x) is the half-width of open water at a given x. It pinches to
+   ~900m at the bridge, flares into the Pacific to the west and the Bay to the
+   east. Everything — shoreline, ship lanes, whale bounds, shore foam — reads
+   from this one function, so land and water can never disagree.               */
+function channelHalf(x){
+  const west = 900 + 4300 * smoothstep(0, -3000, x);
+  const east = 900 + 2900 * smoothstep(0, 3400, x);
+  const base = x < 0 ? west : east;
+  return base + 260 * (fbm2(x * 0.00085 + 11.3, 4.7, 3) - 0.5);
+}
+
+/* Road profile: flat across the bridge, then down the approach viaducts and
+   into the hills. Vehicles and the road mesh share this exact curve.          */
+function roadY(z){
+  const a = Math.abs(z);
+  if (a <= ANCHOR_Z) return DECK_Y;
+  const d1 = smoothstep(ANCHOR_Z, 2050, a);
+  const d2 = smoothstep(2050, ROAD_END, a);
+  return DECK_Y - 44 * d1 - 11 * d2;   // 67 → 23 → 12
+}
+
+/* Terrain. Marin (north) is high, dry and bare; the Presidio (south) is lower
+   and wooded. A cut is carved along the road corridor so the approaches run
+   through the hills rather than under them.                                   */
+function terrainY(x, z){
+  const half = channelHalf(x);
+  const d = Math.abs(z) - half;                    // <0 water, >0 land
+
+  // Seabed and land meet at exactly -3 at d = 0. They used to disagree by 5m,
+  // which ringed every island and headland with a phantom cliff.
+  if (d < 0){                                      // seabed: deepest in the channel
+    const gate = Math.exp(-(x * x) / (1500 * 1500));
+    return -3 - 62 * smoothstep(0, -700, d) - 45 * gate * smoothstep(0, -300, d);
+  }
+
+  const northSide = z > 0;
+  const relief = northSide ? 1.32 : 0.78;          // Marin Headlands vs the Presidio
+  let h = -3 + 12 * smoothstep(0, 60, d);          // the beach, and the surf line
+  // the Headlands don't ramp up — they *stand up* out of the water
+  h += 268 * (1 - Math.exp(-d / 340)) * relief * smoothstep(0, 70, d);
+
+  const ridged = fbm2(x * 0.00062 + 40, z * 0.00062 + 40, 5);
+  h += (ridged - 0.42) * 190 * relief * smoothstep(0, 260, d);
+  h += fbm2(x * 0.0031, z * 0.0031, 3) * 26 * smoothstep(0, 140, d);
+  h += fbm2(x * 0.0125, z * 0.0125, 2) * 6.5 * smoothstep(0, 90, d);   // gullies; also hides the grid's rings
+
+  // Fort Point / Lime Point bluffs where the towers meet the shore
+  const bluff = Math.exp(-(x * x) / (520 * 520)) * Math.exp(-((d - 130) ** 2) / (300 * 300));
+  h += 58 * bluff;
+
+  // The approach cut. It only ever *lowers* the ground, so where the land falls
+  // away the road is left standing on its viaduct — and where the hills rise, it
+  // runs through a graded cut that closes over the tunnel portal at the far end.
+  const corridor = (1 - smoothstep(60, 430, Math.abs(x))) * (1 - smoothstep(TUNNEL_Z - 10, TUNNEL_Z + 60, Math.abs(z)));
+  if (corridor > 0.001){
+    const target = roadY(z) - 9.5;
+    h = lerp(h, Math.min(h, target), corridor);
+  }
+  return h;
+}
+function terrainNormalY(x, z){        // slope proxy for tree planting
+  const e = 26;
+  const hx = terrainY(x + e, z) - terrainY(x - e, z);
+  const hz = terrainY(x, z + e) - terrainY(x, z - e);
+  return 2 * e / Math.hypot(hx, hz, 2 * e);
+}
+const isWater = (x, z) => Math.abs(z) < channelHalf(x);
+
+/* ═══ SEA STATE ════════════════════════════════════════════════════════════
+   Four Gerstner waves, defined once and evaluated identically on the GPU (for
+   the surface) and the CPU (for ships, whales and spray). If these two ever
+   disagree, boats float above the water — so they share a table.              */
+const WAVES = [
+  { dir: [ 0.92,  0.39], len: 190, steep: 0.72, amp: 1.00, spd: 1.00 },
+  { dir: [ 0.62, -0.79], len: 118, steep: 0.62, amp: 0.62, spd: 1.22 },
+  { dir: [-0.34,  0.94], len:  71, steep: 0.52, amp: 0.34, spd: 1.55 },
+  { dir: [ 0.99, -0.10], len:  43, steep: 0.44, amp: 0.19, spd: 1.90 }
+];
+function sampleSea(x, z, t, amp){
+  let y = 0;
+  for (const w of WAVES){
+    const k = 2 * Math.PI / w.len;
+    const c = Math.sqrt(9.81 / k) * w.spd;
+    const f = k * (w.dir[0] * x + w.dir[1] * z) - c * k * t * 0.35;
+    y += Math.cos(f) * w.amp * amp;
+  }
+  return y;
+}
+
+/* ═══ WEATHER PRESETS ══════════════════════════════════════════════════════ */
+const WEATHER = {
+  clear:    { label:'Clear',        cover:.10, cloudY:2350, cloudDark:.16, haze:.000009, fogBoost:1.00, waveBoost:0.85, sunMul:1.00, ambMul:1.00, expo:1.00, rain:0,   cool:0.00, tint:[1,1,1] },
+  marine:   { label:'Marine layer', cover:.55, cloudY: 900, cloudDark:.40, haze:.000030, fogBoost:1.70, waveBoost:1.00, sunMul:0.50, ambMul:1.05, expo:0.95, rain:0,   cool:0.55, tint:[.88,.94,1.02] },
+  overcast: { label:'Overcast',     cover:.94, cloudY:1250, cloudDark:.62, haze:.000026, fogBoost:0.75, waveBoost:1.15, sunMul:0.20, ambMul:1.35, expo:1.08, rain:0,   cool:0.35, tint:[.94,.96,1.00] },
+  storm:    { label:'Stormy',       cover:1.0, cloudY: 760, cloudDark:.96, haze:.000040, fogBoost:0.90, waveBoost:2.15, sunMul:0.12, ambMul:1.00, expo:1.04, rain:1,   cool:0.45, tint:[.90,.94,1.02] }
+};
+
+/* ═══ CONTROL STATE ════════════════════════════════════════════════════════ */
+const state = {
+  fog: 0.35, traffic: 0.55, waves: 0.30, timeOfDay: 0.24,
+  weather: 'clear',
+  flash: 0,            // lightning
+  cometStrength: 0
+};
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   RENDERER
+   ═══════════════════════════════════════════════════════════════════════════ */
+const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 1.85));
+renderer.setSize(innerWidth, innerHeight);
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.0;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+document.body.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(48, innerWidth / innerHeight, 1.2, 42000);
+camera.position.set(1560, 355, -1580);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.target.set(0, 90, 0);
+controls.enableDamping = true;
+controls.dampingFactor = 0.055;
+controls.maxPolarAngle = Math.PI * 0.497;   // never dip under the sea
+controls.minDistance = 90;
+controls.maxDistance = 6000;
+controls.update();
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   SHARED SHADER LANGUAGE
+   One sky function, one fog integral, one wave table — used by the sky dome,
+   the sea, and every solid in the scene. Consistency is the whole trick.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+const GLSL_SKY = /* glsl */`
+uniform vec3  uSunDir, uMoonDir;
+uniform vec3  uZenith, uHorizon, uGroundCol, uSunCol, uMoonCol;
+uniform float uSunUp, uNight, uHazePow, uFlash, uCloudCover;
+uniform vec3  uCometPos, uCometCol;
+uniform float uCometStr;
+
+float sHash(vec3 p){ return fract(sin(dot(p, vec3(12.9898, 78.233, 37.719))) * 43758.5453); }
+
+vec3 starField(vec3 dir){
+  if (dir.y < -0.02) return vec3(0.0);
+  vec3 g = floor(dir * 330.0);
+  float h = sHash(g);
+  float bright = smoothstep(0.9972, 0.99995, h);
+  float twinkleSeed = sHash(g + 7.3);
+  float mag = pow(sHash(g + 3.1), 3.0) * 0.85 + 0.15;
+  vec3 tint = mix(vec3(0.78, 0.86, 1.0), vec3(1.0, 0.88, 0.72), sHash(g + 11.7));
+  float horizonFade = smoothstep(-0.02, 0.22, dir.y);
+  return tint * bright * mag * horizonFade;
+}
+
+// discs=1 → draw sun/moon/comet discs (sky dome). discs=0 → smooth env only (reflections).
+vec3 skyRadiance(vec3 dir, float discs){
+  float up = clamp(dir.y, -1.0, 1.0);
+  float t  = pow(1.0 - clamp(up, 0.0, 1.0), uHazePow);
+  vec3 col = mix(uZenith, uHorizon, t);
+  col = mix(col, uGroundCol, smoothstep(0.0, -0.16, up));   // below-horizon haze
+
+  float mu = dot(normalize(dir), uSunDir);
+  // forward-scattering bloom around the sun, strongest at low sun (golden hour)
+  float bloom = pow(max(mu, 0.0), 7.0) * 0.30 + pow(max(mu, 0.0), 60.0) * 0.42;
+  col += uSunCol * bloom * uSunUp * (0.55 + 0.85 * (1.0 - abs(uSunDir.y)));
+
+  float mm = dot(normalize(dir), uMoonDir);
+  col += uMoonCol * pow(max(mm, 0.0), 30.0) * 0.14 * uNight;
+
+  col += starField(dir) * uNight * (1.0 - uCloudCover * 0.85);
+
+  if (discs > 0.5){
+    float sa = acos(clamp(mu, -1.0, 1.0));
+    float sun = smoothstep(0.0150, 0.0104, sa);
+    col += uSunCol * sun * 7.0 * uSunUp;
+    col += uSunCol * exp(-sa * sa / 0.0016) * 0.9 * uSunUp;
+
+    float ma = acos(clamp(mm, -1.0, 1.0));
+    float moonMask = smoothstep(0.0, 0.10, uMoonDir.y);
+    float moon = smoothstep(0.0175, 0.0132, ma);
+    // faint maria so the moon isn't a sticker
+    float maria = 0.86 + 0.14 * sHash(floor(normalize(dir) * 900.0));
+    col += uMoonCol * moon * maria * 2.6 * uNight * moonMask;
+    col += uMoonCol * exp(-ma * ma / 0.0026) * 0.30 * uNight * moonMask;
+  }
+
+  if (uCometStr > 0.001){
+    vec3 cd = normalize(uCometPos);
+    float ca = acos(clamp(dot(normalize(dir), cd), -1.0, 1.0));
+    col += uCometCol * exp(-ca * ca / 0.010) * 0.55 * uCometStr;
+  }
+
+  col += vec3(0.55, 0.60, 0.72) * uFlash * (0.35 + 0.65 * smoothstep(-0.1, 0.5, up));
+  return col;
+}
+`;
+
+/* Height fog. A proper analytic integral of an exponential density slab, so the
+   bank has a *top* — the deck can sit clear of it while the water is buried.  */
+const GLSL_FOG = /* glsl */`
+uniform vec3  uFogCol;
+uniform vec3  uCamPos;
+uniform float uFogBase, uFogFall, uFogDens, uAirDens, uFogTime;
+
+float fogNoise(vec2 p){
+  vec2 i = floor(p), f = fract(p);
+  f = f * f * (3.0 - 2.0 * f);
+  float a = fract(sin(dot(i, vec2(127.1, 311.7))) * 43758.5);
+  float b = fract(sin(dot(i + vec2(1,0), vec2(127.1, 311.7))) * 43758.5);
+  float c = fract(sin(dot(i + vec2(0,1), vec2(127.1, 311.7))) * 43758.5);
+  float d = fract(sin(dot(i + vec2(1,1), vec2(127.1, 311.7))) * 43758.5);
+  return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
+}
+
+/* The bank's density profile: FLAT from the seabed up to the shoulder, then an
+   exponential decay above it. The flat floor matters — a pure exp(-(y-b)/H)
+   grows without bound below b, which drowns the sea and everything under it. */
+float bankDensityAt(float y){
+  return exp(-max(y - uFogBase, 0.0) / uFogFall);
+}
+
+vec3 applyStraitFog(vec3 col, vec3 world){
+  vec3 seg = world - uCamPos;
+  float L = length(seg);
+  if (L < 0.001) return col;
+
+  // the bank drifts east through the Gate; density breathes with a slow noise
+  vec2 mid = (uCamPos.xz + world.xz) * 0.5;
+  float breathe = 0.62 + 0.72 * fogNoise(mid * 0.00085 + vec2(uFogTime * 0.010, uFogTime * 0.004));
+  float dens = uFogDens * breathe;
+
+  // exact integral of that profile along the view ray, split at the shoulder
+  float y0 = uCamPos.y;
+  float dy = seg.y;
+  float tau;
+  if (abs(dy) < 0.05){
+    tau = dens * L * bankDensityAt(y0);
+  } else {
+    float tStar = (uFogBase - y0) / dy;         // where the ray crosses the shoulder
+    float lo, hi;                               // the sub-interval ABOVE the shoulder
+    if (dy > 0.0){ lo = clamp(tStar, 0.0, 1.0); hi = 1.0; }
+    else         { lo = 0.0;                    hi = clamp(tStar, 0.0, 1.0); }
+    float aboveLen = max(hi - lo, 0.0);
+    float aboveInt = 0.0;
+    if (aboveLen > 0.0){
+      float dLo = bankDensityAt(y0 + lo * dy);
+      float dHi = bankDensityAt(y0 + hi * dy);
+      aboveInt = (uFogFall / dy) * (dLo - dHi);  // both ≤ 1, so this can't blow up
+    }
+    tau = dens * L * ((1.0 - aboveLen) + aboveInt);
+  }
+
+  tau = max(tau, 0.0) + uAirDens * L;
+  float f = 1.0 - exp(-tau);
+  return mix(col, uFogCol, clamp(f, 0.0, 1.0));
+}
+`;
+
+const GLSL_WAVES = /* glsl */`
+uniform float uTime, uWaveAmp, uChop;
+uniform vec4  uRipples[8];   // xz = centre, z = birth time, w = strength
+
+const vec2  WD[4] = vec2[4](vec2(0.92,0.39), vec2(0.62,-0.79), vec2(-0.34,0.94), vec2(0.99,-0.10));
+const float WL[4] = float[4](190.0, 118.0, 71.0, 43.0);
+const float WS[4] = float[4](0.72, 0.62, 0.52, 0.44);
+const float WA[4] = float[4](1.00, 0.62, 0.34, 0.19);
+const float WV[4] = float[4](1.00, 1.22, 1.55, 1.90);
+
+// returns displacement (xyz) and packs crest steepness in .w
+vec4 gerstner(vec2 p){
+  vec3 d = vec3(0.0);
+  float jac = 0.0;
+  for (int i = 0; i < 4; i++){
+    float k = 6.28318 / WL[i];
+    float c = sqrt(9.81 / k) * WV[i];
+    float f = k * dot(WD[i], p) - c * k * uTime * 0.35;
+    float a = WA[i] * uWaveAmp;
+    float q = WS[i] * uChop / max(k * a * 4.0, 0.35);
+    d.xz += q * a * WD[i] * sin(f);
+    d.y  += a * cos(f);
+    jac  += q * k * a * cos(f);
+  }
+  return vec4(d, jac);
+}
+
+// whale/breach ripple rings — same maths on the surface and the spray
+vec2 ripples(vec2 p){
+  float h = 0.0, foam = 0.0;
+  for (int i = 0; i < 8; i++){
+    vec4 r = uRipples[i];
+    if (r.w <= 0.0) continue;
+    float age = uTime - r.z;
+    if (age < 0.0 || age > 9.0) continue;
+    float dist = length(p - r.xy);
+    float front = age * 13.0;
+    float ring = exp(-pow(dist - front, 2.0) / 900.0);
+    float decay = exp(-age * 0.42) * exp(-dist * 0.0035);
+    h += sin(dist * 0.30 - age * 7.0) * ring * decay * r.w * 1.7;
+    foam += ring * decay * r.w * 0.85;
+  }
+  return vec2(h, foam);
+}
+`;
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   SKY DOME + SUN/MOON/STARS
+   ═══════════════════════════════════════════════════════════════════════════ */
+const skyUniforms = {
+  uSunDir:   { value: new THREE.Vector3(0, 1, 0) },
+  uMoonDir:  { value: new THREE.Vector3(0, -1, 0) },
+  uZenith:   { value: new THREE.Color(0x2a63c8) },
+  uHorizon:  { value: new THREE.Color(0xbcd4ec) },
+  uGroundCol:{ value: new THREE.Color(0x8fa3b8) },
+  uSunCol:   { value: new THREE.Color(0xfff2dc) },
+  uMoonCol:  { value: new THREE.Color(0xd7e2f5) },
+  uSunUp:    { value: 1 },
+  uNight:    { value: 0 },
+  uHazePow:  { value: 3.4 },
+  uFlash:    { value: 0 },
+  uCloudCover:{ value: 0.1 },
+  uCometPos: { value: new THREE.Vector3(0, 1, 0) },
+  uCometCol: { value: new THREE.Color(0xffd27a) },
+  uCometStr: { value: 0 }
+};
+
+const skyMat = new THREE.ShaderMaterial({
+  side: THREE.BackSide, depthWrite: false, fog: false,
+  uniforms: skyUniforms,
+  vertexShader: `
+    varying vec3 vDir;
+    void main(){
+      vDir = position;
+      vec4 mv = modelViewMatrix * vec4(position, 1.0);
+      gl_Position = projectionMatrix * mv;
+      gl_Position.z = gl_Position.w;   // pin to far plane
+    }`,
+  fragmentShader: GLSL_SKY + `
+    varying vec3 vDir;
+    void main(){
+      gl_FragColor = vec4(skyRadiance(normalize(vDir), 1.0), 1.0);
+      #include <tonemapping_fragment>
+      #include <colorspace_fragment>
+    }`
+});
+const skyDome = new THREE.Mesh(new THREE.SphereGeometry(1, 48, 32), skyMat);
+skyDome.renderOrder = -1000;
+skyDome.frustumCulled = false;
+scene.add(skyDome);
+
+/* Environment map for wet asphalt, car paint and steel — built from the very
+   same sky material, so reflections can never contradict the sky.             */
+const pmrem = new THREE.PMREMGenerator(renderer);
+pmrem.compileEquirectangularShader();
+const envScene = new THREE.Scene();
+const envDome = new THREE.Mesh(new THREE.SphereGeometry(1, 24, 16), skyMat);
+envScene.add(envDome);
+let envRT = null;
+function refreshEnvironment(){
+  const next = pmrem.fromScene(envScene, 0, 0.1, 100);
+  if (envRT) envRT.dispose();
+  envRT = next;
+  scene.environment = envRT.texture;
+}
+
+/* ═══ CLOUDS — three drifting decks ════════════════════════════════════════ */
+const cloudUniforms = {
+  uTime:     { value: 0 },
+  uSunDir:   skyUniforms.uSunDir,
+  uSunCol:   skyUniforms.uSunCol,
+  uCover:    { value: 0.1 },
+  uDark:     { value: 0.16 },
+  uOpacity:  { value: 1 },
+  uNight:    { value: 0 },
+  uFlash:    skyUniforms.uFlash,
+  uBase:     { value: new THREE.Color(0xffffff) },
+  uLayer:    { value: 0 }
+};
+function makeCloudDeck(layerIndex, scaleUV, speed, sizeM){
+  const uniforms = THREE.UniformsUtils.clone(cloudUniforms);
+  uniforms.uSunDir = skyUniforms.uSunDir;
+  uniforms.uSunCol = skyUniforms.uSunCol;
+  uniforms.uFlash  = skyUniforms.uFlash;
+  uniforms.uLayer.value = layerIndex;
+  uniforms.uScale = { value: scaleUV };
+  uniforms.uSpeed = { value: speed };
+
+  const mat = new THREE.ShaderMaterial({
+    uniforms, transparent: true, depthWrite: false, fog: false,
+    side: THREE.DoubleSide, blending: THREE.NormalBlending,
+    vertexShader: `
+      varying vec2 vUv; varying vec3 vWorld;
+      void main(){
+        vUv = uv;
+        vec4 wp = modelMatrix * vec4(position, 1.0);
+        vWorld = wp.xyz;
+        gl_Position = projectionMatrix * viewMatrix * wp;
+      }`,
+    fragmentShader: `
+      uniform float uTime, uCover, uDark, uOpacity, uNight, uFlash, uScale, uSpeed, uLayer;
+      uniform vec3  uSunDir, uSunCol, uBase;
+      varying vec2 vUv; varying vec3 vWorld;
+
+      float h21(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+      float vn(vec2 p){
+        vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+        return mix(mix(h21(i), h21(i + vec2(1,0)), f.x),
+                   mix(h21(i + vec2(0,1)), h21(i + vec2(1,1)), f.x), f.y);
+      }
+      float fbm(vec2 p){
+        float s = 0.0, a = 0.5;
+        mat2 m = mat2(1.6, 1.2, -1.2, 1.6);
+        for (int i = 0; i < 6; i++){ s += a * vn(p); p = m * p; a *= 0.5; }
+        return s;
+      }
+      void main(){
+        vec2 uv = vUv * uScale;
+        vec2 drift = vec2(uTime * uSpeed * 0.0022, uTime * uSpeed * 0.0007);
+        float n = fbm(uv + drift);
+        n = mix(n, fbm(uv * 2.1 - drift * 1.7 + 31.0), 0.35);      // layered drift
+        float cov = smoothstep(1.0 - uCover - 0.02, 1.0 - uCover + 0.30, n + 0.16);
+        if (cov < 0.004) discard;
+
+        // shade by the density gradient toward the sun — cheap, but it reads
+        float e = 0.012;
+        float gx = fbm(uv + vec2(e, 0.0) + drift) - n;
+        float gy = fbm(uv + vec2(0.0, e) + drift) - n;
+        vec3 nrm = normalize(vec3(-gx * 24.0, 1.0, -gy * 24.0));
+        float lit = clamp(dot(nrm, normalize(uSunDir)) * 0.5 + 0.62, 0.0, 1.0);
+
+        vec3 dark = mix(vec3(0.62, 0.65, 0.72), vec3(0.10, 0.11, 0.14), uDark);
+        vec3 lite = mix(uBase, uSunCol, 0.35);
+        vec3 col = mix(dark, lite, lit * (1.0 - uDark * 0.55)) * (1.0 - uDark * 0.28);
+        col = mix(col, col * vec3(0.20, 0.24, 0.34), uNight * 0.80);
+        col += vec3(0.9, 0.93, 1.0) * uFlash * 1.5;
+
+        // radial falloff kills the plane's square edge — no rectangles in the sky
+        float r = length(vUv - 0.5) * 2.0;
+        float edge = smoothstep(1.02, 0.42, r);
+        gl_FragColor = vec4(col, cov * uOpacity * edge);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+      }`
+  });
+  const deck = new THREE.Mesh(new THREE.PlaneGeometry(sizeM, sizeM, 1, 1), mat);
+  deck.rotation.x = -Math.PI / 2;
+  deck.frustumCulled = false;
+  scene.add(deck);
+  return deck;
+}
+const cloudDecks = [
+  makeCloudDeck(0, 3.2, 1.00, 26000),
+  makeCloudDeck(1, 5.6, 1.55, 24000),
+  makeCloudDeck(2, 9.0, 2.30, 22000)
+];
+
+/* ═══ LIGHTS ══════════════════════════════════════════════════════════════ */
+const sun = new THREE.DirectionalLight(0xffffff, 3.0);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+sun.shadow.camera.near = 200;
+sun.shadow.camera.far = 6500;
+const SH = 1750;
+sun.shadow.camera.left = -SH; sun.shadow.camera.right = SH;
+sun.shadow.camera.top = SH;   sun.shadow.camera.bottom = -SH;
+sun.shadow.bias = -0.0008;
+sun.shadow.normalBias = 1.4;
+scene.add(sun);
+scene.add(sun.target);
+
+const moonLight = new THREE.DirectionalLight(0xaec4e8, 0);
+scene.add(moonLight);
+const hemi = new THREE.HemisphereLight(0xbfd6f0, 0x3d3a30, 0.9);
+scene.add(hemi);
+const flashLight = new THREE.DirectionalLight(0xdfe8ff, 0);
+flashLight.position.set(-900, 1400, 400);
+scene.add(flashLight);
+const cometLight = new THREE.PointLight(0xffcf85, 0, 9000, 1.6);
+scene.add(cometLight);
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   FOG PLUMBING — every solid material gets the same height-fog integral
+   ═══════════════════════════════════════════════════════════════════════════ */
+const fogUniforms = {
+  uFogCol:  { value: new THREE.Color(0xc3cfd8) },
+  uCamPos:  { value: new THREE.Vector3() },
+  uFogBase: { value: 4 },
+  uFogFall: { value: 26 },
+  uFogDens: { value: 0.004 },
+  uAirDens: { value: 0.000012 },
+  uFogTime: { value: 0 },
+  uInvView: { value: new THREE.Matrix4() }
+};
+const foggedMaterials = new Set();
+function withStraitFog(material){
+  material.onBeforeCompile = (shader) => {
+    for (const key in fogUniforms) shader.uniforms[key] = fogUniforms[key];
+    shader.vertexShader = 'varying vec3 vStraitWorld;\nuniform mat4 uInvView;\n' + shader.vertexShader
+      .replace('#include <project_vertex>',
+               '#include <project_vertex>\n  vStraitWorld = (uInvView * mvPosition).xyz;');
+    shader.fragmentShader = 'varying vec3 vStraitWorld;\n' + GLSL_FOG + shader.fragmentShader
+      .replace('#include <colorspace_fragment>',
+               '  gl_FragColor.rgb = applyStraitFog(gl_FragColor.rgb, vStraitWorld);\n  #include <colorspace_fragment>');
+  };
+  material.customProgramCacheKey = () => 'straitfog';
+  foggedMaterials.add(material);
+  return material;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   THE SEA
+   ═══════════════════════════════════════════════════════════════════════════ */
+const seaUniforms = Object.assign({}, fogUniforms, skyUniforms, {
+  uTime:     { value: 0 },
+  uWaveAmp:  { value: 1.0 },
+  uSeaState: { value: 0.3 },   // the slider, weather-boosted — drives foam coverage
+  uChop:     { value: 0.5 },
+  uFoam:     { value: 0.3 },
+  uDeep:     { value: new THREE.Color(0x0a2a30) },
+  uShallow:  { value: new THREE.Color(0x1c5a55) },
+  uRain:     { value: 0 },
+  uRipples:  { value: Array.from({ length: 8 }, () => new THREE.Vector4(0, 0, -99, 0)) }
+});
+
+const seaMat = new THREE.ShaderMaterial({
+  uniforms: seaUniforms,
+  fog: false,
+  vertexShader: GLSL_WAVES + `
+    varying vec3 vWorld;
+    varying float vJac, vRipFoam;
+    void main(){
+      vec4 wp = modelMatrix * vec4(position, 1.0);
+      vec4 g = gerstner(wp.xz);
+      vec2 rip = ripples(wp.xz);
+      wp.xyz += g.xyz;
+      wp.y += rip.x;
+      vJac = g.w;
+      vRipFoam = rip.y;
+      vWorld = wp.xyz;
+      gl_Position = projectionMatrix * viewMatrix * wp;
+    }`,
+  fragmentShader: GLSL_SKY + GLSL_FOG + GLSL_WAVES + `
+    uniform vec3 uDeep, uShallow;
+    uniform float uFoam, uRain, uSeaState;
+    varying vec3 vWorld;
+    varying float vJac, vRipFoam;
+
+    float h21(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+    float vn(vec2 p){
+      vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+      return mix(mix(h21(i), h21(i + vec2(1,0)), f.x),
+                 mix(h21(i + vec2(0,1)), h21(i + vec2(1,1)), f.x), f.y);
+    }
+    float fbm(vec2 p){
+      float s = 0.0, a = 0.5;
+      mat2 m = mat2(1.6, 1.2, -1.2, 1.6);
+      for (int i = 0; i < 5; i++){ s += a * vn(p); p = m * p; a *= 0.5; }
+      return s;
+    }
+    // the strait's own shoreline function, so surf lands exactly on the sand
+    float channelHalf(float x){
+      float west = 900.0 + 4300.0 * smoothstep(0.0, -3000.0, x);
+      float east = 900.0 + 2900.0 * smoothstep(0.0,  3400.0, x);
+      return (x < 0.0 ? west : east) + 260.0 * (fbm(vec2(x * 0.00085 + 11.3, 4.7)) - 0.5);
+    }
+
+    void main(){
+      // analytic macro normal + two scales of detail chop
+      float e = 2.4;
+      vec4 gx1 = gerstner(vWorld.xz + vec2(e, 0.0));
+      vec4 gx0 = gerstner(vWorld.xz - vec2(e, 0.0));
+      vec4 gz1 = gerstner(vWorld.xz + vec2(0.0, e));
+      vec4 gz0 = gerstner(vWorld.xz - vec2(0.0, e));
+      vec3 nrm = normalize(vec3(-(gx1.y - gx0.y) / (2.0 * e), 1.0, -(gz1.y - gz0.y) / (2.0 * e)));
+
+      // Two scales of ripple, always present — even a glassy bay has texture.
+      // Gain matters enormously here: the fbm gradient is already ~0.15, so a
+      // large multiplier randomises the normal, drives Fresnel to 1 everywhere,
+      // and turns the whole bay into a flat sheet of reflected sky.
+      float rippleGain = 0.30 + uSeaState * 0.85;
+      vec2 dp = vWorld.xz * 0.09 + vec2(uTime * 0.35, -uTime * 0.22);
+      float dn = fbm(dp), dnx = fbm(dp + vec2(0.09, 0.0)), dnz = fbm(dp + vec2(0.0, 0.09));
+      nrm = normalize(nrm + vec3(dn - dnx, 0.0, dn - dnz) * rippleGain);
+      vec2 fp = vWorld.xz * 0.30 + vec2(-uTime * 0.5, uTime * 0.38);
+      float fn = fbm(fp), fnx = fbm(fp + vec2(0.14, 0.0)), fnz = fbm(fp + vec2(0.0, 0.14));
+      nrm = normalize(nrm + vec3(fn - fnx, 0.0, fn - fnz) * (0.14 + uSeaState * 0.34));
+      // rain stipples the surface
+      vec2 rp = vWorld.xz * 0.6 + vec2(uTime * 3.0, uTime * 2.1);
+      float rn = fbm(rp);
+      nrm = normalize(nrm + vec3(rn - fbm(rp + vec2(0.2, 0.0)), 0.0, rn - fbm(rp + vec2(0.0, 0.2))) * uRain * 0.30);
+
+      vec3 view = normalize(cameraPosition - vWorld);
+      float ndv = max(dot(nrm, view), 0.0);
+      float rough = clamp(0.06 + uWaveAmp * 0.07, 0.06, 0.44);
+
+      // Schlick — but a choppy sea is not a mirror at grazing angles, so the
+      // roughness eats into the reflectance instead of whiting out the horizon
+      float fres = 0.02 + 0.98 * pow(1.0 - ndv, 5.0);
+      fres *= mix(1.0, 0.52, clamp(rough * 2.3, 0.0, 1.0));
+      fres = clamp(fres, 0.02, 0.84);
+
+      vec3 refl = reflect(-view, nrm);
+      refl.y = max(refl.y, 0.02);
+      // scatter the reflection with roughness: pull the mirror direction toward
+      // the upper sky, which is deeper and bluer than the bright horizon band
+      vec3 reflSharp = skyRadiance(normalize(refl), 0.0);
+      vec3 reflSoft  = skyRadiance(normalize(mix(refl, vec3(0.0, 1.0, 0.0), 0.55)), 0.0);
+      vec3 sky = mix(reflSharp, reflSoft, clamp(rough * 2.0, 0.0, 0.72));
+
+      // depth-graded body colour — greener over the shoals, near-black in the channel
+      float half_ = channelHalf(vWorld.x);
+      float shore = smoothstep(0.0, 340.0, half_ - abs(vWorld.z));
+      vec3 body = mix(uShallow, uDeep, shore);
+      body *= mix(0.55, 1.0, clamp(uHorizon.g + 0.15, 0.0, 1.0));
+
+      // subsurface glow through the crests, lit from behind
+      float crest = clamp(gx0.y * 0.5 + 0.5, 0.0, 1.0);
+      float sss = pow(clamp(dot(view, -uSunDir) * 0.5 + 0.5, 0.0, 1.0), 3.0)
+                * clamp(vJac * 1.4, 0.0, 1.0) * uSunUp;
+      body += vec3(0.06, 0.20, 0.16) * sss * 1.6;
+      body += uHorizon * 0.035;      // ambient skylight, so troughs never crush to black
+
+      vec3 col = mix(body, sky, fres);
+
+      // specular: sun, moon and comet all glint on the same water
+      vec3 hSun = normalize(uSunDir + view);
+      // Clamp the mix factor. Unclamped, rough*3.4 passes 1.0 in a storm and the
+      // exponent goes NEGATIVE — pow(x, -257) is infinity, and the bay becomes a
+      // black-and-white woodcut of blown-out specular masquerading as whitecaps.
+      float specPow = mix(700.0, 60.0, clamp(rough * 3.4, 0.0, 1.0));
+      float sunSpec = pow(max(dot(nrm, hSun), 1e-4), specPow);
+      col += uSunCol * sunSpec * 1.35 * uSunUp * (0.35 + 0.65 * (1.0 - abs(uSunDir.y)));
+
+      vec3 hMoon = normalize(uMoonDir + view);
+      col += uMoonCol * pow(max(dot(nrm, hMoon), 0.0), 220.0) * 0.75 * uNight
+             * smoothstep(0.0, 0.15, uMoonDir.y);
+
+      if (uCometStr > 0.001){
+        vec3 cdir = normalize(uCometPos - vWorld);
+        vec3 hC = normalize(cdir + view);
+        col += uCometCol * pow(max(dot(nrm, hC), 1e-4), 120.0) * 1.5 * uCometStr;
+        col += uCometCol * 0.012 * uCometStr;             // the whole bay lifts, faintly
+      }
+      col += vec3(0.5, 0.56, 0.7) * uFlash * 0.9;
+
+      // Whitewater. Coverage is the thing that sells sea state — and the thing
+      // that ruins the picture if it's generous. Whitecaps break on steep crests
+      // and nowhere else; streaks only appear once there's real wind in it.
+      // Normalise crest steepness against the sea state, or the threshold is
+      // never reached when it's calm and permanently saturated in a storm —
+      // which turns the bay into a black-and-white woodcut.
+      float steepRef = 0.575 * uChop + 0.05;
+      float steep = vJac / steepRef;
+      float crestFoam = smoothstep(0.40, 0.84, steep) * (0.32 + 0.50 * clamp(uSeaState, 0.0, 1.2));
+      float speck = smoothstep(0.74, 0.97, fbm(vWorld.xz * 0.048 + vec2(uTime * 0.09, -uTime * 0.05)));
+      float streaks = speck * smoothstep(0.34, 1.10, uSeaState) * 0.55;
+      float surf = smoothstep(85.0, 0.0, half_ - abs(vWorld.z))
+                 * smoothstep(-45.0, 25.0, half_ - abs(vWorld.z))
+                 * (0.55 + 0.45 * sin(vWorld.x * 0.06 + uTime * 1.6))
+                 * (0.40 + 0.60 * uSeaState);
+      float foam = clamp(crestFoam + streaks + surf + vRipFoam, 0.0, 1.0);
+      foam *= 0.42 + 0.58 * fbm(vWorld.xz * 0.16 + uTime * 0.15);   // break it into lace
+      // foam is lit by the sky, not self-luminous — at night the surf must not glow
+      vec3 foamCol = vec3(0.60, 0.65, 0.68) * (0.40 + 0.60 * (uHorizon.r + uHorizon.b) * 0.5)
+                   * (0.16 + 0.84 * uSunUp + 0.12 * uNight);
+      col = mix(col, foamCol, clamp(foam, 0.0, 0.85));
+
+      col = applyStraitFog(col, vWorld);
+      gl_FragColor = vec4(col, 1.0);
+      #include <tonemapping_fragment>
+      #include <colorspace_fragment>
+    }`
+});
+const sea = new THREE.Mesh(polarGrid(SEA_R, 200, 256, 1.8), seaMat);
+sea.receiveShadow = false;
+sea.frustumCulled = false;
+scene.add(sea);
+
+let rippleCursor = 0;
+function addRipple(x, z, strength){
+  const r = seaUniforms.uRipples.value[rippleCursor % 8];
+  r.set(x, z, seaUniforms.uTime.value, strength);
+  rippleCursor++;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   TERRAIN — Marin, the Presidio, and the seabed under the Gate
+   ═══════════════════════════════════════════════════════════════════════════ */
+function buildTerrain(){
+  const geo = polarGrid(LAND_R, 230, 288, 1.9);
+  const pos = geo.attributes.position;
+  const colors = new Float32Array(pos.count * 3);
+
+  const wet   = new THREE.Color(0x2c3828);
+  const grass = new THREE.Color(0x3b5c33);   // deep green at the waterline
+  const dry   = new THREE.Color(0x7d7038);   // Marin gold — tawny, not bleached
+  const rock  = new THREE.Color(0x5f564b);
+  const sand  = new THREE.Color(0x8a7b63);
+  const sub   = new THREE.Color(0x14231f);
+  const tmp   = new THREE.Color();
+
+  for (let i = 0; i < pos.count; i++){
+    const x = pos.getX(i), z = pos.getZ(i);
+    const h = terrainY(x, z);
+    pos.setY(i, h);
+
+    if (h < 0){
+      tmp.copy(sand).lerp(sub, smoothstep(-1, -22, h));
+    } else {
+      const alt = smoothstep(30, 260, h);
+      const slope = 1 - terrainNormalY(x, z);
+      tmp.copy(wet).lerp(grass, smoothstep(0, 16, h));
+      tmp.lerp(dry, alt * 0.78);
+      tmp.lerp(rock, clamp(slope * 3.2, 0, 1) * 0.70);
+      tmp.lerp(sand, smoothstep(6, 0.4, h) * 0.8);            // beach
+      // two scales of mottling — the fine one also breaks up the polar grid's rings
+      const mott = fbm2(x * 0.006, z * 0.006, 3);
+      const grain = fbm2(x * 0.041, z * 0.041, 2);
+      tmp.multiplyScalar(0.80 + mott * 0.30 + grain * 0.13);
+    }
+    colors[i * 3] = tmp.r; colors[i * 3 + 1] = tmp.g; colors[i * 3 + 2] = tmp.b;
+  }
+  geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+  geo.computeVertexNormals();
+
+  const mat = withStraitFog(new THREE.MeshStandardMaterial({
+    vertexColors: true, roughness: 0.96, metalness: 0.0, envMapIntensity: 0.35
+  }));
+  const mesh = new THREE.Mesh(geo, mat);
+  mesh.receiveShadow = true;
+  mesh.castShadow = true;
+  scene.add(mesh);
+  return mesh;
+}
+buildTerrain();
+
+/* The horizon closer: a band of standing haze at 15km that buries the rim of
+   the world. Not a wall — a gradient that dies out before it reaches the sky. */
+const hazeBandMat = new THREE.ShaderMaterial({
+  side: THREE.BackSide, transparent: true, depthWrite: false, fog: false,
+  uniforms: { uCol: { value: new THREE.Color(0xc3cfd8) }, uStrength: { value: 1 } },
+  vertexShader: `
+    varying float vH;
+    void main(){
+      vH = uv.y;
+      gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+    }`,
+  fragmentShader: `
+    uniform vec3 uCol; uniform float uStrength;
+    varying float vH;
+    void main(){
+      float a = pow(smoothstep(0.72, 0.0, vH), 1.6) * uStrength;
+      gl_FragColor = vec4(uCol, a);
+      #include <tonemapping_fragment>
+      #include <colorspace_fragment>
+    }`
+});
+const hazeBand = new THREE.Mesh(new THREE.CylinderGeometry(15000, 15000, 1100, 72, 1, true), hazeBandMat);
+hazeBand.position.y = 240;
+hazeBand.renderOrder = 2;
+scene.add(hazeBand);
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   THE BRIDGE
+   ═══════════════════════════════════════════════════════════════════════════ */
+const IO = 0xc0362c;   // International Orange — the actual paint, not safety orange
+const steelMat  = withStraitFog(new THREE.MeshStandardMaterial({ color: IO, roughness: 0.62, metalness: 0.22, envMapIntensity: 0.6 }));
+const steelDark = withStraitFog(new THREE.MeshStandardMaterial({ color: 0x8f291f, roughness: 0.70, metalness: 0.22, envMapIntensity: 0.5 }));
+const cableMat  = withStraitFog(new THREE.MeshStandardMaterial({ color: 0xa8352b, roughness: 0.55, metalness: 0.35, envMapIntensity: 0.7 }));
+const concrete  = withStraitFog(new THREE.MeshStandardMaterial({ color: 0x9a958c, roughness: 0.93, metalness: 0.0, envMapIntensity: 0.35 }));
+
+const bridge = new THREE.Group();
+scene.add(bridge);
+
+/* Main cable: a true parabola. It sags to just above the deck at midspan —
+   which is why the hangers shrink to nothing at the centre.                   */
+const mainCableY = (z) => MIDSPAN_Y + SAG * (z / MAIN_HALF) ** 2;
+/* Side-span cable: chord from tower top down to the anchorage, bowed by its
+   own weight. It *continues* to the anchorage — nothing terminates mid-air.   */
+const ANCHOR_Y = 44;    // where the cable dies into the concrete
+function sideCableY(z){
+  const u = (Math.abs(z) - MAIN_HALF) / SIDE_SPAN;
+  return lerp(TOWER_TOP, ANCHOR_Y, u) - 26 * Math.sin(Math.PI * u);
+}
+const cableY = (z) => Math.abs(z) <= MAIN_HALF ? mainCableY(z) : sideCableY(z);
+
+function buildCables(){
+  for (const sx of [-1, 1]){
+    const pts = [];
+    for (let z = -ANCHOR_Z; z <= ANCHOR_Z; z += 8){
+      pts.push(new THREE.Vector3(sx * CABLE_X, cableY(z), z));
+    }
+    const curve = new THREE.CatmullRomCurve3(pts);
+    const tube = new THREE.Mesh(new THREE.TubeGeometry(curve, 260, 0.55, 8, false), cableMat);
+    tube.castShadow = true;
+    bridge.add(tube);
+  }
+}
+buildCables();
+
+/* Hangers — continuous from cable to deck, the whole length of the span. */
+function buildHangers(){
+  const rows = [];
+  for (let z = -ANCHOR_Z + 16; z <= ANCHOR_Z - 16; z += 15.2){
+    const top = cableY(z), bot = DECK_Y - 1.4;
+    if (top - bot < 1.2) continue;
+    if (Math.abs(Math.abs(z) - MAIN_HALF) < 22) continue;   // clear the towers
+    rows.push(z);
+  }
+  const geo = new THREE.CylinderGeometry(0.16, 0.16, 1, 5, 1);
+  const mesh = new THREE.InstancedMesh(geo, cableMat, rows.length * 2);
+  mesh.castShadow = true;
+  const m = new THREE.Matrix4(), q = new THREE.Quaternion(), s = new THREE.Vector3(), p = new THREE.Vector3();
+  let i = 0;
+  for (const z of rows){
+    const top = cableY(z), bot = DECK_Y - 1.4, len = top - bot;
+    for (const sx of [-1, 1]){
+      p.set(sx * CABLE_X, bot + len / 2, z);
+      s.set(1, len, 1);
+      m.compose(p, q, s);
+      mesh.setMatrixAt(i++, m);
+    }
+  }
+  mesh.instanceMatrix.needsUpdate = true;
+  bridge.add(mesh);
+}
+buildHangers();
+
+/* Art Deco towers: tapered fluted legs, five stepped portal braces, a crown. */
+function buildTower(zc){
+  const g = new THREE.Group();
+  const parts = [];
+
+  for (const sx of [-1, 1]){
+    // the leg, in stepped setbacks — each stage a little slimmer
+    const STAGES = 7;
+    for (let i = 0; i < STAGES; i++){
+      const y0 = lerp(6, TOWER_TOP - 14, i / STAGES);
+      const y1 = lerp(6, TOWER_TOP - 14, (i + 1) / STAGES);
+      const w0 = lerp(15.5, 8.0, i / STAGES);
+      const w1 = lerp(15.5, 8.0, (i + 1) / STAGES);
+      const d0 = lerp(12.5, 7.0, i / STAGES);
+      const box = new THREE.BoxGeometry(1, y1 - y0, 1, 1, 1, 1);
+      const pos = box.attributes.position;
+      for (let v = 0; v < pos.count; v++){
+        const up = pos.getY(v) > 0;
+        pos.setX(v, pos.getX(v) * (up ? w1 : w0));
+        pos.setZ(v, pos.getZ(v) * (up ? lerp(12.5, 7.0, (i + 1) / STAGES) : d0));
+      }
+      box.computeVertexNormals();
+      box.translate(sx * CABLE_X, (y0 + y1) / 2, zc);
+      parts.push(box);
+
+      // vertical fluting — the deco ribs that catch the low sun
+      for (const fx of [-0.34, 0, 0.34]){
+        const rib = new THREE.BoxGeometry(1.5, y1 - y0, 1.1);
+        rib.translate(sx * CABLE_X + fx * w0, (y0 + y1) / 2, zc + d0 / 2 * 0.98);
+        parts.push(rib);
+        const rib2 = rib.clone();
+        rib2.translate(0, 0, -d0 * 0.98);
+        parts.push(rib2);
+      }
+    }
+    // footing above the caisson
+    const foot = new THREE.BoxGeometry(20, 12, 17);
+    foot.translate(sx * CABLE_X, 6, zc);
+    parts.push(foot);
+  }
+
+  // portal bracing: stepped chevrons between the legs
+  const BRACES = [34, 84, 132, 176, 209];
+  for (let bi = 0; bi < BRACES.length; bi++){
+    const y = BRACES[bi];
+    const t = bi / (BRACES.length - 1);
+    const w = lerp(13.4, 8.4, t);
+    const beam = new THREE.BoxGeometry(CABLE_X * 2, 5.2 - t * 1.6, w);
+    beam.translate(0, y, zc);
+    parts.push(beam);
+    for (let sIdx = 0; sIdx < 3; sIdx++){       // the deco step-down beneath each beam
+      const sw = (CABLE_X * 2) * (1 - sIdx * 0.16);
+      const step = new THREE.BoxGeometry(sw, 1.5, w * 0.72);
+      step.translate(0, y - 3.4 - sIdx * 1.7, zc);
+      parts.push(step);
+    }
+    if (bi < BRACES.length - 1){                 // X-lattice in the openings
+      const yTop = BRACES[bi + 1];
+      const h = yTop - y - 6;
+      const len = Math.hypot(CABLE_X * 2 - 12, h);
+      for (const dir of [1, -1]){
+        const diag = new THREE.BoxGeometry(1.5, len, 1.5);
+        diag.rotateZ(dir * Math.atan2(CABLE_X * 2 - 12, h));
+        diag.translate(0, y + 3 + h / 2, zc);
+        parts.push(diag);
+      }
+    }
+  }
+  // crown
+  for (let i = 0; i < 3; i++){
+    const w = 30 - i * 7, h = 3.4 - i * 0.5;
+    const cap = new THREE.BoxGeometry(w, h, 9 - i * 1.8);
+    cap.translate(0, TOWER_TOP - 12 + i * 3.6, zc);
+    parts.push(cap);
+    for (const sx of [-1, 1]){
+      const post = new THREE.BoxGeometry(8 - i * 1.4, h, 8 - i * 1.6);
+      post.translate(sx * CABLE_X, TOWER_TOP - 12 + i * 3.6, zc);
+      parts.push(post);
+    }
+  }
+
+  const merged = mergeParts(parts, 'tower');
+  const mesh = new THREE.Mesh(merged, steelMat);
+  mesh.castShadow = true;
+  mesh.receiveShadow = true;
+  g.add(mesh);
+
+  // the caisson the tower actually stands on — no floating towers
+  const caisson = new THREE.Mesh(new THREE.CylinderGeometry(34, 42, 46, 26), concrete);
+  caisson.position.set(0, -17, zc);
+  caisson.scale.set(1, 1, 0.72);
+  caisson.castShadow = true;
+  caisson.receiveShadow = true;
+  g.add(caisson);
+  const fender = new THREE.Mesh(new THREE.CylinderGeometry(46, 50, 12, 30, 1, true), concrete);
+  fender.position.set(0, 2, zc);
+  fender.scale.set(1, 1, 0.72);
+  g.add(fender);
+
+  // aviation beacon
+  const beacon = new THREE.Mesh(
+    new THREE.SphereGeometry(1.5, 10, 8),
+    new THREE.MeshBasicMaterial({ color: 0xff2a1a })
+  );
+  beacon.position.set(0, TOWER_TOP - 1, zc);
+  g.add(beacon);
+  g.userData.beacon = beacon;
+
+  bridge.add(g);
+  return g;
+}
+const towerSouth = buildTower(-MAIN_HALF);
+const towerNorth = buildTower(MAIN_HALF);
+
+/* Anchorages — the cables die into a hundred thousand tonnes of concrete, which
+   is the only honest way to end a suspension cable. The block is buried in the
+   hillside and rises to just under the deck; the cable enters it at ANCHOR_Y.  */
+for (const sz of [-1, 1]){
+  const zc = sz * (ANCHOR_Z + 20);
+  const block = new THREE.Mesh(new THREE.BoxGeometry(66, 72, 78), concrete);
+  block.position.set(0, 26, zc);          // spans y = -10 … 62, i.e. under the deck
+  block.castShadow = true; block.receiveShadow = true;
+  bridge.add(block);
+  const cap = new THREE.Mesh(new THREE.BoxGeometry(54, 8, 62), concrete);
+  cap.position.set(0, 64, zc);
+  cap.castShadow = true;
+  bridge.add(cap);
+  // the splay chamber the cable actually disappears into
+  const chamber = new THREE.Mesh(new THREE.BoxGeometry(34, 16, 22), steelDark);
+  chamber.position.set(0, ANCHOR_Y - 2, sz * (ANCHOR_Z - 4));
+  bridge.add(chamber);
+}
+
+/* ═══ DECK ════════════════════════════════════════════════════════════════ */
+function makeRoadTexture(){
+  const c = document.createElement('canvas');
+  c.width = 128; c.height = 1024;
+  const g = c.getContext('2d');
+  const grd = g.createLinearGradient(0, 0, 128, 0);
+  grd.addColorStop(0, '#3a3a3c'); grd.addColorStop(0.5, '#333335'); grd.addColorStop(1, '#3a3a3c');
+  g.fillStyle = grd; g.fillRect(0, 0, 128, 1024);
+  for (let i = 0; i < 5000; i++){                       // aggregate
+    g.fillStyle = `rgba(${120 + Math.random() * 60 | 0},${120 + Math.random() * 60 | 0},${125 + Math.random() * 60 | 0},${Math.random() * 0.10})`;
+    g.fillRect(Math.random() * 128, Math.random() * 1024, 1.4, 1.4);
+  }
+  const laneX = [128 * (1 / 6), 128 * (2 / 6), 128 * (4 / 6), 128 * (5 / 6)];
+  g.strokeStyle = '#e8e6e0'; g.lineWidth = 2.2; g.setLineDash([46, 46]);
+  for (const x of laneX){ g.beginPath(); g.moveTo(x, 0); g.lineTo(x, 1024); g.stroke(); }
+  g.setLineDash([]);
+  g.strokeStyle = '#d8d5cc'; g.lineWidth = 3;          // edge lines
+  g.beginPath(); g.moveTo(4, 0); g.lineTo(4, 1024); g.moveTo(124, 0); g.lineTo(124, 1024); g.stroke();
+  g.strokeStyle = '#e0c23a'; g.lineWidth = 2.4;        // the movable median
+  g.beginPath(); g.moveTo(61, 0); g.lineTo(61, 1024); g.moveTo(67, 0); g.lineTo(67, 1024); g.stroke();
+  const tex = new THREE.CanvasTexture(c);
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(1, 190);
+  tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+const roadTex = makeRoadTexture();
+const roadMat = withStraitFog(new THREE.MeshStandardMaterial({
+  map: roadTex, roughness: 0.92, metalness: 0.02, envMapIntensity: 0.4
+}));
+
+/* Road ribbon: one continuous strip from tunnel to tunnel, following roadY(). */
+function buildRoadway(){
+  const STEPS = 540;
+  const geo = new THREE.PlaneGeometry(DECK_HALF_W * 2, ROAD_END * 2, 1, STEPS);
+  geo.rotateX(-Math.PI / 2);
+  const pos = geo.attributes.position;
+  for (let i = 0; i < pos.count; i++){
+    const z = pos.getZ(i);
+    pos.setY(i, roadY(z) + 0.06);
+  }
+  geo.computeVertexNormals();
+  const mesh = new THREE.Mesh(geo, roadMat);
+  mesh.receiveShadow = true;
+  scene.add(mesh);
+}
+buildRoadway();
+
+/* Stiffening truss, kerbs, railings — the deck has depth, and the edges are
+   rounded kerbs, not raw box corners.                                         */
+function buildDeckStructure(){
+  const parts = [];
+  const STEPS = 220;
+  for (let i = 0; i < STEPS; i++){
+    const z0 = -ROAD_END + (2 * ROAD_END) * (i / STEPS);
+    const z1 = -ROAD_END + (2 * ROAD_END) * ((i + 1) / STEPS);
+    const zm = (z0 + z1) / 2;
+    const y = (roadY(z0) + roadY(z1)) / 2;
+    const len = z1 - z0 + 0.6;
+    const onSpan = Math.abs(zm) <= ANCHOR_Z + 30;
+    const depth = onSpan ? 7.4 : 2.6;
+    const web = new THREE.BoxGeometry(DECK_HALF_W * 2 - 1.2, depth, len);
+    web.translate(0, y - depth / 2 - 0.2, zm);
+    parts.push(web);
+  }
+  const trussMesh = new THREE.Mesh(mergeParts(parts, 'deck truss'), steelDark);
+  trussMesh.castShadow = true; trussMesh.receiveShadow = true;
+  scene.add(trussMesh);
+
+  // rounded kerb + catwalk edge — a half-cylinder, so the silhouette reads soft
+  for (const sx of [-1, 1]){
+    const kerbPts = [];
+    for (let z = -ROAD_END; z <= ROAD_END; z += 24){
+      kerbPts.push(new THREE.Vector3(sx * (DECK_HALF_W - 0.5), roadY(z) + 0.35, z));
+    }
+    const kerb = new THREE.Mesh(
+      new THREE.TubeGeometry(new THREE.CatmullRomCurve3(kerbPts), 240, 0.75, 8, false),
+      steelMat
+    );
+    kerb.castShadow = true;
+    scene.add(kerb);
+  }
+
+  // railing posts + top rail, main span only
+  const postGeo = new THREE.BoxGeometry(0.22, 1.5, 0.22);
+  const zs = [];
+  for (let z = -ANCHOR_Z; z <= ANCHOR_Z; z += 4.2) zs.push(z);
+  const posts = new THREE.InstancedMesh(postGeo, steelMat, zs.length * 2);
+  const m = new THREE.Matrix4(), q = new THREE.Quaternion(), s = new THREE.Vector3(1, 1, 1), p = new THREE.Vector3();
+  let i = 0;
+  for (const z of zs) for (const sx of [-1, 1]){
+    p.set(sx * (DECK_HALF_W - 0.35), roadY(z) + 1.5, z);
+    m.compose(p, q, s); posts.setMatrixAt(i++, m);
+  }
+  posts.instanceMatrix.needsUpdate = true;
+  posts.castShadow = true;
+  scene.add(posts);
+
+  for (const sx of [-1, 1]){
+    const rail = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.32, ANCHOR_Z * 2), steelMat);
+    rail.position.set(sx * (DECK_HALF_W - 0.35), DECK_Y + 2.3, 0);
+    scene.add(rail);
+  }
+}
+buildDeckStructure();
+
+/* Deck lamps — the sodium beads that outline the span after dark. */
+const lampMat = new THREE.MeshBasicMaterial({ color: 0xffc26a });
+const lampGlowMat = new THREE.MeshBasicMaterial({
+  color: 0xffb95c, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false
+});
+function buildLamps(){
+  const zs = [];
+  for (let z = -ANCHOR_Z - 400; z <= ANCHOR_Z + 400; z += 52) zs.push(z);
+  const poleGeo = new THREE.CylinderGeometry(0.13, 0.18, 7, 6);
+  const poles = new THREE.InstancedMesh(poleGeo, steelMat, zs.length * 2);
+  const headGeo = new THREE.SphereGeometry(0.5, 8, 6);
+  const heads = new THREE.InstancedMesh(headGeo, lampMat, zs.length * 2);
+  const glowGeo = new THREE.SphereGeometry(2.6, 8, 6);
+  const glows = new THREE.InstancedMesh(glowGeo, lampGlowMat, zs.length * 2);
+  const m = new THREE.Matrix4(), q = new THREE.Quaternion(), one = new THREE.Vector3(1, 1, 1), p = new THREE.Vector3();
+  let i = 0;
+  for (const z of zs) for (const sx of [-1, 1]){
+    const y = roadY(z);
+    p.set(sx * (DECK_HALF_W - 1.1), y + 3.5, z);
+    m.compose(p, q, one); poles.setMatrixAt(i, m);
+    p.set(sx * (DECK_HALF_W - 1.1), y + 7.2, z);
+    m.compose(p, q, one); heads.setMatrixAt(i, m); glows.setMatrixAt(i, m);
+    i++;
+  }
+  poles.instanceMatrix.needsUpdate = true;
+  heads.instanceMatrix.needsUpdate = true;
+  glows.instanceMatrix.needsUpdate = true;
+  scene.add(poles, heads, glows);
+  return { heads, glows };
+}
+const lamps = buildLamps();
+
+/* Approach viaduct piers + the tunnel portals the traffic vanishes into. */
+function buildApproaches(){
+  const parts = [];
+  for (const sz of [-1, 1]){
+    for (let z = ANCHOR_Z + 24; z < TUNNEL_Z - 60; z += 62){
+      const zz = sz * z;
+      const top = roadY(zz) - 3.2;
+      const ground = Math.max(terrainY(0, zz), -6);
+      const h = top - ground;
+      if (h < 2.5) continue;
+      for (const sx of [-1, 1]){
+        const pier = new THREE.BoxGeometry(4.6, h, 5.4);
+        pier.translate(sx * 7.5, ground + h / 2, zz);
+        parts.push(pier);
+      }
+      const cap = new THREE.BoxGeometry(24, 2.2, 6);
+      cap.translate(0, top + 1, zz);
+      parts.push(cap);
+    }
+  }
+  const piers = new THREE.Mesh(mergeParts(parts, 'approach piers'), concrete);
+  piers.castShadow = true; piers.receiveShadow = true;
+  scene.add(piers);
+
+  // portals: the Waldo arch on the Marin side, its twin to the south
+  for (const sz of [-1, 1]){
+    const z = sz * TUNNEL_Z;
+    const y = roadY(z);
+    const g = new THREE.Group();
+    const wall = new THREE.Mesh(new THREE.BoxGeometry(66, 44, 8), concrete);
+    wall.position.set(0, y + 16, z);
+    g.add(wall);
+    // punch the arch by drawing a dark barrel just inside it
+    const arch = new THREE.Mesh(
+      new THREE.CylinderGeometry(15.5, 15.5, 120, 24, 1, true, 0, Math.PI),
+      new THREE.MeshBasicMaterial({ color: 0x05070a, side: THREE.DoubleSide })
+    );
+    arch.rotation.z = Math.PI / 2;
+    arch.rotation.y = Math.PI / 2;
+    arch.position.set(0, y + 1, z + sz * 58);
+    g.add(arch);
+    const face = new THREE.Mesh(new THREE.TorusGeometry(16.4, 1.6, 8, 28, Math.PI), steelMat);
+    face.position.set(0, y + 1, z - sz * 4.2);
+    g.add(face);
+    const floor = new THREE.Mesh(new THREE.BoxGeometry(31, 1, 120), roadMat);
+    floor.position.set(0, y, z + sz * 58);
+    g.add(floor);
+    scene.add(g);
+  }
+}
+buildApproaches();
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   TRAFFIC — twelve archetypes, six lanes, car-following so nothing clips
+   ═══════════════════════════════════════════════════════════════════════════ */
+const carPaint = withStraitFog(new THREE.MeshStandardMaterial({
+  roughness: 0.34, metalness: 0.42, envMapIntensity: 1.0, vertexColors: false
+}));
+const glassMat = withStraitFog(new THREE.MeshStandardMaterial({
+  color: 0x1b2430, roughness: 0.16, metalness: 0.5, envMapIntensity: 1.2
+}));
+
+function box(w, h, d, x, y, z, geoList, taperTop){
+  const g = new THREE.BoxGeometry(w, h, d, 1, 1, 1);
+  if (taperTop){
+    const pos = g.attributes.position;
+    for (let i = 0; i < pos.count; i++){
+      if (pos.getY(i) > 0){ pos.setX(i, pos.getX(i) * taperTop); pos.setZ(i, pos.getZ(i) * 0.97); }
+    }
+    g.computeVertexNormals();
+  }
+  g.translate(x, y, z);
+  geoList.push(g);
+  return g;
+}
+function wheels(len, halfW, r, geoList, pairs){
+  for (const zc of pairs) for (const sx of [-1, 1]){
+    const w = new THREE.CylinderGeometry(r, r, 0.28, 8);
+    w.rotateZ(Math.PI / 2);
+    w.translate(sx * halfW, r, zc);
+    geoList.push(w);
+  }
+}
+
+/* Bodywork is described nose-to-tail along +Z (a vehicle's forward axis).     */
+const ARCHETYPES = [
+  { name:'sedan',     len:4.7, w:1.83, h:1.45, speed:1.00, mass:1, build(g){
+      box(1.83,0.62,4.7, 0,0.62,0, g); box(1.62,0.52,2.5, 0,1.16,-0.15, g, 0.88);
+      wheels(4.7,0.85,0.32,g,[1.5,-1.45]); } },
+  { name:'hatchback', len:4.1, w:1.78, h:1.5,  speed:0.98, mass:1, build(g){
+      box(1.78,0.66,4.1, 0,0.62,0, g); box(1.60,0.60,2.3, 0,1.22,-0.35, g, 0.9);
+      wheels(4.1,0.82,0.31,g,[1.3,-1.25]); } },
+  { name:'suv',       len:4.9, w:1.95, h:1.78, speed:0.96, mass:1, build(g){
+      box(1.95,0.82,4.9, 0,0.72,0, g); box(1.80,0.72,3.1, 0,1.48,-0.2, g, 0.94);
+      wheels(4.9,0.92,0.38,g,[1.6,-1.5]); } },
+  { name:'pickup',    len:5.5, w:2.0,  h:1.85, speed:0.95, mass:1, build(g){
+      box(2.0,0.76,5.5, 0,0.78,0, g); box(1.86,0.78,1.9, 0,1.5,1.05, g, 0.95);
+      box(1.94,0.42,2.3, 0,1.34,-1.5, g);
+      wheels(5.5,0.94,0.4,g,[1.8,-1.7]); } },
+  { name:'minivan',   len:5.0, w:1.94, h:1.8,  speed:0.94, mass:1, build(g){
+      box(1.94,0.78,5.0, 0,0.7,0, g); box(1.84,0.86,3.5, 0,1.5,-0.25, g, 0.93);
+      wheels(5.0,0.9,0.35,g,[1.65,-1.55]); } },
+  { name:'coupe',     len:4.4, w:1.86, h:1.24, speed:1.14, mass:1, build(g){
+      box(1.86,0.52,4.4, 0,0.5,0, g); box(1.6,0.4,1.9, 0,0.94,-0.25, g, 0.8);
+      wheels(4.4,0.87,0.31,g,[1.42,-1.38]); } },
+  { name:'taxi',      len:4.8, w:1.86, h:1.5,  speed:1.02, mass:1, build(g){
+      box(1.86,0.64,4.8, 0,0.62,0, g); box(1.66,0.58,2.6, 0,1.2,-0.1, g, 0.88);
+      box(0.5,0.18,0.9, 0,1.56,-0.1, g);
+      wheels(4.8,0.86,0.33,g,[1.55,-1.5]); } },
+  { name:'van',       len:5.6, w:2.05, h:2.5,  speed:0.9,  mass:2, build(g){
+      box(2.05,1.72,4.3, 0,1.5,-0.55, g); box(1.98,0.9,1.5, 0,0.98,1.85, g, 0.9);
+      wheels(5.6,0.95,0.38,g,[1.85,-1.6]); } },
+  { name:'boxtruck',  len:8.2, w:2.35, h:3.4,  speed:0.84, mass:2, build(g){
+      box(2.35,2.4,5.6, 0,2.1,-1.1, g); box(2.2,1.5,2.3, 0,1.5,2.6, g, 0.9);
+      box(2.3,0.3,7.6, 0,0.86,0, g);
+      wheels(8.2,1.06,0.46,g,[2.9,-1.4,-2.6]); } },
+  { name:'bus',       len:12.2,w:2.55, h:3.2,  speed:0.8,  mass:3, build(g){
+      box(2.55,2.35,12.2, 0,2.05,0, g, 0.98); box(2.42,0.34,12.0, 0,3.28,0, g);
+      box(2.4,1.0,11.0, 0,2.5,0.1, g);
+      wheels(12.2,1.16,0.48,g,[4.6,-3.4,-4.4]); } },
+  { name:'semi',      len:16.5,w:2.55, h:4.0,  speed:0.78, mass:4, build(g){
+      box(2.5,2.15,4.4, 0,1.9,5.6, g, 0.94); box(2.35,1.05,2.0, 0,3.5,5.9, g, 0.94);
+      box(2.55,2.9,11.0, 0,2.55,-2.6, g); box(2.4,0.5,11.4, 0,0.95,-2.6, g);
+      box(0.36,1.5,0.36, -1.15,3.3,7.7, g); box(0.36,1.5,0.36, 1.15,3.3,7.7, g);
+      wheels(16.5,1.16,0.5,g,[6.6,4.0,-6.4,-7.9]); } },
+  { name:'tanker',    len:15.8,w:2.5,  h:3.9,  speed:0.76, mass:4, build(g){
+      box(2.5,2.1,4.2, 0,1.85,5.2, g, 0.94); box(2.3,1.0,1.9, 0,3.35,5.5, g, 0.94);
+      const cyl = new THREE.CylinderGeometry(1.42,1.42,10.6,14);
+      cyl.rotateX(Math.PI/2); cyl.translate(0,2.6,-2.6); g.push(cyl);
+      box(2.3,0.42,11.0, 0,0.95,-2.6, g);
+      wheels(15.8,1.14,0.5,g,[6.2,3.8,-6.2,-7.5]); } }
+];
+
+/* A real automotive palette — silvers, whites, greys, black, with the odd red
+   or dark blue. No toy saturation, and never all-grey.                        */
+const PAINT = [
+  0xdfe1e3, 0xdfe1e3, 0xf2f3f3, 0xf2f3f3, 0xb7bcc0, 0xb7bcc0,
+  0x8b9096, 0x51565c, 0x2b2e33, 0x1b1d20, 0x1b1d20,
+  0x7d1c1c, 0x9c2b22, 0x1e3a5f, 0x24405c, 0x2f4a3c,
+  0x6b5b45, 0x3d3a44, 0xa8a093, 0x7a8c96
+];
+const FLEET_COLORS = {
+  taxi: [0xe8b423, 0xe8b423, 0xf0c53a],
+  bus:  [0xc7442f, 0xe2e4e6, 0x2b4f7a, 0x3a3f45],
+  semi: [0xe6e8ea, 0xe6e8ea, 0x2b4f7a, 0x8f2a22, 0x3a3f45],
+  tanker: [0xe6e8ea, 0xc0c4c8, 0x8f9298],
+  boxtruck: [0xe6e8ea, 0xe6e8ea, 0x7a4a2a, 0x2b4f7a, 0xc7442f],
+  van:  [0xe6e8ea, 0xe6e8ea, 0xb7bcc0, 0x8b9096, 0xc7442f]
+};
+
+const MAX_PER_ARCH = 200;
+const fleet = ARCHETYPES.map(a => {
+  const parts = [];
+  a.build(parts);
+  const geo = mergeParts(parts, `vehicle:${a.name}`);
+  const mesh = new THREE.InstancedMesh(geo, carPaint, MAX_PER_ARCH);
+  mesh.castShadow = true;
+  mesh.frustumCulled = false;
+  mesh.count = 0;
+  mesh.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(MAX_PER_ARCH * 3), 3);
+  scene.add(mesh);
+  return { def: a, mesh, n: 0 };
+});
+
+/* Head/tail lamps: two instanced pools, so 200 vehicles cost two draw calls. */
+const MAX_LAMPS = ARCHETYPES.length * MAX_PER_ARCH;
+const headMat = new THREE.MeshBasicMaterial({ color: 0xfff4dd, transparent: true, opacity: 0.9, depthWrite: false });
+const tailMat = new THREE.MeshBasicMaterial({ color: 0xff2a12, transparent: true, opacity: 0.9, depthWrite: false });
+const beamMat = new THREE.MeshBasicMaterial({
+  color: 0xffe9bd, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false
+});
+const headLamps = new THREE.InstancedMesh(new THREE.SphereGeometry(0.19, 6, 5), headMat, MAX_LAMPS * 2);
+const tailLamps = new THREE.InstancedMesh(new THREE.SphereGeometry(0.17, 6, 5), tailMat, MAX_LAMPS * 2);
+const beams = new THREE.InstancedMesh(new THREE.PlaneGeometry(5.5, 16), beamMat, MAX_LAMPS);
+headLamps.frustumCulled = tailLamps.frustumCulled = beams.frustumCulled = false;
+headLamps.count = tailLamps.count = beams.count = 0;
+scene.add(headLamps, tailLamps, beams);
+
+const LANES = [
+  { x: -9.4, dir:  1 }, { x: -5.6, dir:  1 }, { x: -1.9, dir:  1 },
+  { x:  1.9, dir: -1 }, { x:  5.6, dir: -1 }, { x:  9.4, dir: -1 }
+];
+const PATH_LEN = ROAD_END * 2;
+const lanes = LANES.map(l => ({ ...l, cars: [] }));
+const allCars = [];
+
+function spawnCar(lane, s){
+  const ai = Math.floor(Math.random() ** 1.7 * ARCHETYPES.length);   // cars commoner than rigs
+  const def = ARCHETYPES[ai];
+  const palette = FLEET_COLORS[def.name] || PAINT;
+  const col = new THREE.Color(palette[Math.floor(Math.random() * palette.length)]);
+  col.offsetHSL(0, 0, (Math.random() - 0.5) * 0.05);
+  const car = {
+    lane, archetype: ai, def, color: col, s,
+    v: 26 * def.speed * (0.9 + Math.random() * 0.2),
+    vTarget: 26 * def.speed * (0.9 + Math.random() * 0.2)
+  };
+  lane.cars.push(car);
+  allCars.push(car);
+  return car;
+}
+function setTrafficDensity(density){
+  const perLane = Math.round(density * 130);   // 5.4km loop → ~40m spacing at 100%
+  for (const lane of lanes){
+    while (lane.cars.length > perLane){
+      const dead = lane.cars.pop();
+      allCars.splice(allCars.indexOf(dead), 1);
+    }
+    while (lane.cars.length < perLane){
+      spawnCar(lane, Math.random() * PATH_LEN);
+    }
+    lane.cars.sort((a, b) => a.s - b.s);
+  }
+}
+
+const carMat4 = new THREE.Matrix4();
+const carQuat = new THREE.Quaternion();
+const carPos  = new THREE.Vector3();
+const carScl  = new THREE.Vector3(1, 1, 1);
+const carEuler = new THREE.Euler();
+const lampScl = new THREE.Vector3(1, 1, 1);
+
+function updateTraffic(dt, nightF){
+  for (const lane of lanes){
+    const cars = lane.cars;
+    if (!cars.length) continue;
+    cars.sort((a, b) => a.s - b.s);
+    for (let i = 0; i < cars.length; i++){
+      const car = cars[i];
+      const lead = cars[(i + 1) % cars.length];
+      let gap = lead.s - car.s;
+      if (gap < 0) gap += PATH_LEN;
+      const need = car.def.len * 0.5 + lead.def.len * 0.5 + 7;
+      // intelligent-driver-lite: ease off when the gap closes, never overlap
+      if (gap < need * 3.2){
+        const t = clamp((gap - need) / (need * 2.2), 0, 1);
+        car.v = lerp(car.v, Math.min(lead.v * 0.96, car.vTarget) * t, 1 - Math.exp(-3.5 * dt));
+      } else {
+        car.v = lerp(car.v, car.vTarget, 1 - Math.exp(-1.1 * dt));
+      }
+      car.v = Math.max(car.v, 0);
+      car.s += car.v * dt;
+      if (car.s >= PATH_LEN) car.s -= PATH_LEN;
+      // hard non-overlap clamp — belt and braces
+      let g2 = lead.s - car.s; if (g2 < 0) g2 += PATH_LEN;
+      if (cars.length > 1 && g2 < need){
+        car.s = lead.s - need;
+        if (car.s < 0) car.s += PATH_LEN;
+        car.v = Math.min(car.v, lead.v);
+      }
+    }
+  }
+
+  for (const f of fleet) f.n = 0;
+  let lampIdx = 0, beamIdx = 0;
+  const lightsOn = nightF > 0.06 || WEATHER[state.weather].sunMul < 0.3;
+  headMat.opacity = lightsOn ? 1 : 0.5;
+  tailMat.opacity = lightsOn ? 1 : 0.45;
+  beamMat.opacity = lightsOn ? 0.26 * clamp(nightF + 0.35, 0, 1) : 0;
+
+  for (const car of allCars){
+    const f = fleet[car.archetype];
+    if (f.n >= MAX_PER_ARCH) continue;
+    const dir = car.lane.dir;
+    const z = dir > 0 ? -ROAD_END + car.s : ROAD_END - car.s;
+    const y = roadY(z);
+    const zAhead = z + dir * 12;
+    const pitch = Math.atan2(roadY(zAhead) - y, 12);
+    carPos.set(car.lane.x, y + 0.08, z);
+    carEuler.set(-pitch * dir, dir > 0 ? 0 : Math.PI, 0);
+    carQuat.setFromEuler(carEuler);
+    carMat4.compose(carPos, carQuat, carScl);
+    f.mesh.setMatrixAt(f.n, carMat4);
+    f.mesh.setColorAt(f.n, car.color);
+    f.n++;
+
+    const halfLen = car.def.len * 0.5;
+    const halfW = car.def.w * 0.42;
+    for (const sx of [-1, 1]){
+      if (lampIdx < MAX_LAMPS * 2){
+        carPos.set(car.lane.x + sx * halfW * (dir > 0 ? 1 : -1),
+                   y + car.def.h * 0.42, z + dir * (halfLen - 0.1));
+        carMat4.compose(carPos, carQuat, lampScl);
+        headLamps.setMatrixAt(lampIdx, carMat4);
+        carPos.set(car.lane.x + sx * halfW * (dir > 0 ? 1 : -1),
+                   y + car.def.h * 0.5, z - dir * (halfLen - 0.1));
+        carMat4.compose(carPos, carQuat, lampScl);
+        tailLamps.setMatrixAt(lampIdx, carMat4);
+        lampIdx++;
+      }
+    }
+    if (beamIdx < MAX_LAMPS && beamMat.opacity > 0.001){
+      carPos.set(car.lane.x, y + 0.12, z + dir * (halfLen + 7));
+      carEuler.set(-Math.PI / 2, 0, 0);
+      carMat4.compose(carPos, carQuat.setFromEuler(carEuler), carScl);
+      beams.setMatrixAt(beamIdx++, carMat4);
+    }
+  }
+  for (const f of fleet){
+    f.mesh.count = f.n;
+    f.mesh.instanceMatrix.needsUpdate = true;
+    if (f.mesh.instanceColor) f.mesh.instanceColor.needsUpdate = true;
+  }
+  headLamps.count = tailLamps.count = lampIdx;
+  beams.count = beamIdx;
+  headLamps.instanceMatrix.needsUpdate = true;
+  tailLamps.instanceMatrix.needsUpdate = true;
+  beams.instanceMatrix.needsUpdate = true;
+}
+setTrafficDensity(state.traffic);
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   TREES — cypress and pine on the hillsides. None in the water, none floating.
+   ═══════════════════════════════════════════════════════════════════════════ */
+function plantTrees(){
+  const spots = [];
+  let guard = 0;
+  while (spots.length < 2800 && guard < 90000){
+    guard++;
+    const ang = Math.random() * Math.PI * 2;
+    const rad = Math.sqrt(Math.random()) * 7600;
+    const x = Math.cos(ang) * rad;
+    const z = Math.sin(ang) * rad;
+    if (isWater(x, z)) continue;
+    const h = terrainY(x, z);
+    if (h < 9 || h > 235) continue;                      // above the surf, below the bald ridges
+    if (terrainNormalY(x, z) < 0.60) continue;           // not on the sheer faces
+    if (Math.abs(x) < 46 && Math.abs(z) < ROAD_END) continue;  // not on the road
+    // the Presidio is wooded; Marin is grass and scrub
+    const density = z < 0 ? 0.85 : 0.30;
+    if (Math.random() > density * (1 - smoothstep(90, 240, h) * 0.75)) continue;
+    spots.push([x, h, z]);
+  }
+
+  const trunkGeo = new THREE.CylinderGeometry(0.28, 0.5, 4.5, 5);
+  trunkGeo.translate(0, 2.25, 0);
+  const crownGeo = new THREE.ConeGeometry(2.6, 9.5, 7);
+  crownGeo.translate(0, 8.6, 0);
+  const trunkMat = withStraitFog(new THREE.MeshStandardMaterial({ color: 0x4a3a2c, roughness: 1 }));
+  const crownMat = withStraitFog(new THREE.MeshStandardMaterial({ color: 0x2e4a2c, roughness: 0.95, envMapIntensity: 0.3 }));
+
+  const trunks = new THREE.InstancedMesh(trunkGeo, trunkMat, spots.length);
+  const crowns = new THREE.InstancedMesh(crownGeo, crownMat, spots.length);
+  crowns.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(spots.length * 3), 3);
+  crowns.castShadow = true;
+  trunks.castShadow = true;
+
+  const m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), s = new THREE.Vector3(), p = new THREE.Vector3();
+  const c = new THREE.Color();
+  spots.forEach(([x, y, z], i) => {
+    const sc = 0.75 + Math.random() * 0.85;
+    p.set(x, y - 0.4, z);
+    e.set(0, Math.random() * Math.PI, (Math.random() - 0.5) * 0.06);
+    q.setFromEuler(e);
+    s.set(sc * (0.8 + Math.random() * 0.4), sc, sc * (0.8 + Math.random() * 0.4));
+    m.compose(p, q, s);
+    trunks.setMatrixAt(i, m);
+    crowns.setMatrixAt(i, m);
+    // deeper green at the shore, dustier and drier as it climbs
+    const altT = smoothstep(15, 200, y);
+    c.setHex(0x2b4c2c).lerp(new THREE.Color(0x6b6a3c), altT * 0.8);
+    c.offsetHSL((Math.random() - 0.5) * 0.03, (Math.random() - 0.5) * 0.1, (Math.random() - 0.5) * 0.09);
+    crowns.setColorAt(i, c);
+  });
+  trunks.instanceMatrix.needsUpdate = true;
+  crowns.instanceMatrix.needsUpdate = true;
+  crowns.instanceColor.needsUpdate = true;
+  scene.add(trunks, crowns);
+}
+plantTrees();
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   THE CITY — a downtown silhouette east-southeast, and Alcatraz in the bay
+   ═══════════════════════════════════════════════════════════════════════════ */
+const windowMat = new THREE.MeshBasicMaterial({ color: 0xffd9a0, transparent: true, opacity: 0 });
+function buildSkyline(){
+  const buildingMat = withStraitFog(new THREE.MeshStandardMaterial({
+    color: 0x3c4450, roughness: 0.85, metalness: 0.1, envMapIntensity: 0.5
+  }));
+  const CX = 3900, CZ = -2500;    // downtown, across the bay
+  const towers = [];
+  const winSpots = [];
+  for (let i = 0; i < 90; i++){
+    const a = Math.random() * Math.PI * 2;
+    const r = Math.sqrt(Math.random()) * 1250;
+    const x = CX + Math.cos(a) * r;
+    const z = CZ + Math.sin(a) * r * 0.75;
+    const core = 1 - r / 1250;
+    const h = 30 + Math.pow(core, 1.7) * 190 * (0.5 + Math.random());
+    const w = 16 + Math.random() * 26;
+    const d = 16 + Math.random() * 26;
+    towers.push({ x, z, w, h, d });
+    const cols = Math.max(2, Math.floor(w / 7)), rows = Math.max(3, Math.floor(h / 11));
+    for (let cx = 0; cx < cols; cx++) for (let ry = 0; ry < rows; ry++){
+      if (Math.random() > 0.42) continue;
+      winSpots.push([
+        x + (cx / (cols - 1 || 1) - 0.5) * w * 0.86,
+        6 + (ry + 0.5) / rows * h,
+        z - d / 2 - 0.4, w, h
+      ]);
+    }
+  }
+  // the Transamerica-ish spike, because a flat skyline is a lie
+  const spire = new THREE.Mesh(new THREE.ConeGeometry(15, 150, 4), buildingMat);
+  spire.position.set(CX - 130, 90, CZ + 120);
+  spire.rotation.y = Math.PI / 4;
+  scene.add(spire);
+
+  const bGeo = new THREE.BoxGeometry(1, 1, 1);
+  bGeo.translate(0, 0.5, 0);
+  const bMesh = new THREE.InstancedMesh(bGeo, buildingMat, towers.length);
+  const m = new THREE.Matrix4(), q = new THREE.Quaternion(), s = new THREE.Vector3(), p = new THREE.Vector3();
+  towers.forEach((t, i) => {
+    p.set(t.x, 4, t.z); s.set(t.w, t.h, t.d);
+    m.compose(p, q, s);
+    bMesh.setMatrixAt(i, m);
+  });
+  bMesh.instanceMatrix.needsUpdate = true;
+  scene.add(bMesh);
+
+  const wGeo = new THREE.PlaneGeometry(2.2, 3.4);
+  const wMesh = new THREE.InstancedMesh(wGeo, windowMat, winSpots.length);
+  const wCol = new THREE.Color();
+  wMesh.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(winSpots.length * 3), 3);
+  winSpots.forEach(([x, y, z], i) => {
+    p.set(x, y, z); s.set(1, 1, 1);
+    m.compose(p, q, s);
+    wMesh.setMatrixAt(i, m);
+    wCol.setHSL(0.10 + Math.random() * 0.05, 0.45, 0.5 + Math.random() * 0.25);
+    wMesh.setColorAt(i, wCol);
+  });
+  wMesh.instanceMatrix.needsUpdate = true;
+  wMesh.instanceColor.needsUpdate = true;
+  scene.add(wMesh);
+}
+buildSkyline();
+
+function buildAlcatraz(){
+  const g = new THREE.Group();
+  const AX = 2450, AZ = 260;
+  const rockMat = withStraitFog(new THREE.MeshStandardMaterial({ color: 0x6a6155, roughness: 1, envMapIntensity: 0.25 }));
+  const rock = new THREE.Mesh(new THREE.CylinderGeometry(88, 132, 34, 14, 1), rockMat);
+  const rp = rock.geometry.attributes.position;
+  for (let i = 0; i < rp.count; i++){
+    const n = fbm2(rp.getX(i) * 0.05, rp.getZ(i) * 0.05, 2);
+    rp.setX(i, rp.getX(i) * (0.85 + n * 0.35));
+    rp.setZ(i, rp.getZ(i) * (0.82 + n * 0.4));
+  }
+  rock.geometry.computeVertexNormals();
+  rock.position.set(AX, 8, AZ);
+  rock.scale.set(1.5, 1, 0.85);
+  rock.castShadow = true; rock.receiveShadow = true;
+  g.add(rock);
+
+  const blockMat = withStraitFog(new THREE.MeshStandardMaterial({ color: 0xbdb3a3, roughness: 0.9, envMapIntensity: 0.4 }));
+  const cellhouse = new THREE.Mesh(new THREE.BoxGeometry(150, 26, 44), blockMat);
+  cellhouse.position.set(AX, 36, AZ);
+  cellhouse.castShadow = true;
+  g.add(cellhouse);
+  const roof = new THREE.Mesh(new THREE.BoxGeometry(154, 4, 48), blockMat);
+  roof.position.set(AX, 50, AZ);
+  g.add(roof);
+
+  const towerBase = new THREE.Mesh(new THREE.CylinderGeometry(6, 8, 34, 10), blockMat);
+  towerBase.position.set(AX + 52, 58, AZ - 4);
+  g.add(towerBase);
+  const lightHouse = new THREE.Mesh(new THREE.CylinderGeometry(5.5, 5.5, 8, 10),
+    new THREE.MeshBasicMaterial({ color: 0xffe9c0 }));
+  lightHouse.position.set(AX + 52, 79, AZ - 4);
+  g.add(lightHouse);
+  const cap = new THREE.Mesh(new THREE.ConeGeometry(7, 6, 10), blockMat);
+  cap.position.set(AX + 52, 86, AZ - 4);
+  g.add(cap);
+
+  const alcWin = new THREE.InstancedMesh(new THREE.PlaneGeometry(2.4, 3.2), windowMat, 60);
+  const m = new THREE.Matrix4(), q = new THREE.Quaternion(), s = new THREE.Vector3(1, 1, 1), p = new THREE.Vector3();
+  const c = new THREE.Color(0xffe0ae);
+  alcWin.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(60 * 3), 3);
+  for (let i = 0; i < 60; i++){
+    const row = i % 2, col = Math.floor(i / 2);
+    p.set(AX - 66 + col * 4.6, 30 + row * 10, AZ - 22.4);
+    m.compose(p, q, s);
+    alcWin.setMatrixAt(i, m);
+    alcWin.setColorAt(i, c);
+  }
+  alcWin.instanceMatrix.needsUpdate = true;
+  alcWin.instanceColor.needsUpdate = true;
+  g.add(alcWin);
+
+  scene.add(g);
+  return { lightHouse };
+}
+const alcatraz = buildAlcatraz();
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   VESSELS — the deep-water lane, and the Sausalito ferry
+   ═══════════════════════════════════════════════════════════════════════════ */
+const hullMat  = withStraitFog(new THREE.MeshStandardMaterial({ color: 0x3a3f47, roughness: 0.7, metalness: 0.3, envMapIntensity: 0.7 }));
+const deckMat  = withStraitFog(new THREE.MeshStandardMaterial({ color: 0xd8d4cb, roughness: 0.8, envMapIntensity: 0.5 }));
+const rustMat  = withStraitFog(new THREE.MeshStandardMaterial({ color: 0x8e4a30, roughness: 0.9, envMapIntensity: 0.4 }));
+const shipGlass = new THREE.MeshBasicMaterial({ color: 0xffe2b0, transparent: true, opacity: 0.25 });
+
+function hullShape(len, beam, bowSharp){
+  const s = new THREE.Shape();
+  const hl = len / 2, hb = beam / 2;
+  s.moveTo(hl, 0);
+  s.bezierCurveTo(hl - len * bowSharp, hb * 0.85, hl * 0.45, hb, 0, hb);
+  s.lineTo(-hl * 0.82, hb);
+  s.bezierCurveTo(-hl, hb * 0.85, -hl, hb * 0.4, -hl, 0);
+  s.bezierCurveTo(-hl, -hb * 0.4, -hl, -hb * 0.85, -hl * 0.82, -hb);
+  s.lineTo(0, -hb);
+  s.bezierCurveTo(hl * 0.45, -hb, hl - len * bowSharp, -hb * 0.85, hl, 0);
+  return s;
+}
+function makeHull(len, beam, depth, bowSharp, mat){
+  const geo = new THREE.ExtrudeGeometry(hullShape(len, beam, bowSharp), {
+    depth, bevelEnabled: true, bevelSize: beam * 0.06, bevelThickness: depth * 0.12, bevelSegments: 2, curveSegments: 10
+  });
+  geo.rotateX(-Math.PI / 2);
+  geo.translate(0, depth / 2, 0);
+  return new THREE.Mesh(geo, mat);
+}
+
+function buildContainerShip(){
+  const g = new THREE.Group();
+  const hull = makeHull(240, 34, 17, 0.30, hullMat);
+  hull.position.y = -2;
+  g.add(hull);
+  const boot = makeHull(242, 35, 5, 0.30, rustMat);
+  boot.position.y = -6.5;
+  g.add(boot);
+  const house = new THREE.Mesh(new THREE.BoxGeometry(26, 22, 20), deckMat);
+  house.position.set(0, 20, -86);
+  g.add(house);
+  const bridgeWin = new THREE.Mesh(new THREE.BoxGeometry(27, 3.4, 21), shipGlass);
+  bridgeWin.position.set(0, 27, -86);
+  g.add(bridgeWin);
+  const funnel = new THREE.Mesh(new THREE.CylinderGeometry(4, 5, 16, 10), rustMat);
+  funnel.position.set(0, 34, -100);
+  g.add(funnel);
+
+  // containers, instanced — the whole point of a container ship
+  const cGeo = new THREE.BoxGeometry(11.8, 5.6, 2.42);
+  const cols = 5, rows = 4, stacks = 22;
+  const cMesh = new THREE.InstancedMesh(cGeo, deckMat, cols * rows * stacks);
+  cMesh.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(cols * rows * stacks * 3), 3);
+  cMesh.castShadow = true;
+  const CC = [0xb5462f, 0x2f5f8a, 0x3f7a4a, 0xb08a2a, 0x8a8f95, 0x7a3b6b, 0xd6d2c8];
+  const m = new THREE.Matrix4(), q = new THREE.Quaternion(), s = new THREE.Vector3(1, 1, 1), p = new THREE.Vector3();
+  const c = new THREE.Color();
+  let i = 0;
+  for (let st = 0; st < stacks; st++) for (let cx = 0; cx < cols; cx++) for (let ry = 0; ry < rows; ry++){
+    if (ry >= 3 && Math.random() > 0.55) { i++; continue; }
+    p.set((cx - (cols - 1) / 2) * 6.1, 12 + ry * 5.8, 78 - st * 6.6);
+    m.compose(p, q, s);
+    cMesh.setMatrixAt(i, m);
+    c.setHex(CC[Math.floor(Math.random() * CC.length)]);
+    cMesh.setColorAt(i, c);
+    i++;
+  }
+  cMesh.instanceMatrix.needsUpdate = true;
+  cMesh.instanceColor.needsUpdate = true;
+  g.add(cMesh);
+  g.castShadow = true;
+  return g;
+}
+function buildTanker(){
+  const g = new THREE.Group();
+  const hull = makeHull(210, 36, 16, 0.22, rustMat);
+  hull.position.y = -2;
+  g.add(hull);
+  const deck = makeHull(206, 33, 3, 0.22, withStraitFog(new THREE.MeshStandardMaterial({ color: 0x5b4436, roughness: 0.95 })));
+  deck.position.y = 8;
+  g.add(deck);
+  for (let i = 0; i < 6; i++){
+    const dome = new THREE.Mesh(new THREE.SphereGeometry(6.5, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2), deckMat);
+    dome.position.set(0, 9, 62 - i * 24);
+    g.add(dome);
+  }
+  const pipe = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.1, 150, 8), deckMat);
+  pipe.rotation.x = Math.PI / 2;
+  pipe.position.set(0, 11, -5);
+  g.add(pipe);
+  const house = new THREE.Mesh(new THREE.BoxGeometry(30, 20, 22), deckMat);
+  house.position.set(0, 18, -80);
+  g.add(house);
+  const funnel = new THREE.Mesh(new THREE.CylinderGeometry(3.4, 4.2, 14, 10), hullMat);
+  funnel.position.set(0, 32, -92);
+  g.add(funnel);
+  return g;
+}
+function buildFerry(){
+  const g = new THREE.Group();
+  const hull = makeHull(58, 14, 5.5, 0.34, withStraitFog(new THREE.MeshStandardMaterial({ color: 0x1d3f6b, roughness: 0.6, metalness: 0.2 })));
+  g.add(hull);
+  const cabin = new THREE.Mesh(new THREE.BoxGeometry(11.5, 4.4, 40), deckMat);
+  cabin.position.set(0, 6.4, -2);
+  g.add(cabin);
+  const win = new THREE.Mesh(new THREE.BoxGeometry(11.8, 1.8, 36), shipGlass);
+  win.position.set(0, 7.0, -2);
+  g.add(win);
+  const upper = new THREE.Mesh(new THREE.BoxGeometry(9, 3.2, 22), deckMat);
+  upper.position.set(0, 10.2, -6);
+  g.add(upper);
+  const wheelhouse = new THREE.Mesh(new THREE.BoxGeometry(6.5, 2.8, 6), deckMat);
+  wheelhouse.position.set(0, 13.2, 2);
+  g.add(wheelhouse);
+  const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 8, 6), deckMat);
+  mast.position.set(0, 18, -2);
+  g.add(mast);
+  return g;
+}
+function buildTug(){
+  const g = new THREE.Group();
+  const hull = makeHull(26, 9, 4.5, 0.36, withStraitFog(new THREE.MeshStandardMaterial({ color: 0x1c1e22, roughness: 0.8 })));
+  g.add(hull);
+  const house = new THREE.Mesh(new THREE.BoxGeometry(7, 5, 9), withStraitFog(new THREE.MeshStandardMaterial({ color: 0xc7442f, roughness: 0.75 })));
+  house.position.set(0, 5.4, -1);
+  g.add(house);
+  const cab = new THREE.Mesh(new THREE.BoxGeometry(5.4, 3, 5), deckMat);
+  cab.position.set(0, 9.2, 0);
+  g.add(cab);
+  const stack = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.3, 4, 8), hullMat);
+  stack.position.set(0, 9.5, -5);
+  g.add(stack);
+  return g;
+}
+function buildSailboat(){
+  const g = new THREE.Group();
+  const hull = makeHull(13, 3.6, 2.2, 0.42, deckMat);
+  g.add(hull);
+  const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.16, 15, 6), deckMat);
+  mast.position.set(0, 8, 0.5);
+  g.add(mast);
+  const sailMat = new THREE.MeshStandardMaterial({ color: 0xf0ece1, roughness: 0.9, side: THREE.DoubleSide });
+  const main = new THREE.Shape();
+  main.moveTo(0, 0); main.lineTo(0, 13.6); main.lineTo(-5.4, 0.6); main.lineTo(0, 0);
+  const mainSail = new THREE.Mesh(new THREE.ShapeGeometry(main), withStraitFog(sailMat));
+  mainSail.rotation.y = Math.PI / 2;
+  mainSail.position.set(0, 1.6, 0.4);
+  g.add(mainSail);
+  const jib = new THREE.Shape();
+  jib.moveTo(0, 0); jib.lineTo(0, 11); jib.lineTo(4.6, 0.4); jib.lineTo(0, 0);
+  const jibSail = new THREE.Mesh(new THREE.ShapeGeometry(jib), withStraitFog(sailMat.clone()));
+  jibSail.rotation.y = Math.PI / 2;
+  jibSail.position.set(0, 1.8, 0.6);
+  g.add(jibSail);
+  return g;
+}
+
+/* Purposeful routes. The big ships run the deep channel through the Gate; the
+   ferry works Sausalito–Ferry Building; the tug patrols; the sailboat tacks.  */
+function route(points, closed = true){
+  return new THREE.CatmullRomCurve3(points.map(p => new THREE.Vector3(p[0], 0, p[1])), closed, 'centripetal', 0.5);
+}
+const vessels = [
+  { obj: buildContainerShip(), curve: route([[-7000,-60],[-3200,-30],[-900,0],[900,30],[2600,120],[4600,420],[6600,900],[7400,3000],[-1000,4300],[-7200,2600],[-7600,600]]), t: 0.02, speed: 0.0000165, bob: 0.35, draft: 0 },
+  { obj: buildTanker(),         curve: route([[7200,700],[4200,240],[1500,-40],[-700,-70],[-3400,-140],[-6800,-300],[-7600,-2400],[-2000,-3400],[4200,-2800],[7600,-1400]]), t: 0.35, speed: 0.0000132, bob: 0.3,  draft: 0 },
+  { obj: buildFerry(),          curve: route([[3600,-1500],[2300,-900],[1400,-80],[1150,900],[1300,1600],[1900,1250],[2900,300],[3900,-800]]), t: 0.1,  speed: 0.000068, bob: 0.9,  draft: 0 },
+  { obj: buildTug(),            curve: route([[600,420],[-600,520],[-1500,220],[-900,-380],[500,-460],[1400,-120]]), t: 0.5, speed: 0.000055, bob: 1.5, draft: 0 },
+  { obj: buildSailboat(),       curve: route([[-1500,500],[-400,700],[900,600],[1700,180],[600,-420],[-900,-360],[-1800,0]]), t: 0.7, speed: 0.00009, bob: 2.2, draft: 0 }
+];
+for (const v of vessels){
+  v.obj.traverse(o => { if (o.isMesh) { o.castShadow = true; } });
+  scene.add(v.obj);
+}
+const vTmpA = new THREE.Vector3(), vTmpB = new THREE.Vector3();
+function updateVessels(t, waveAmp){
+  for (const v of vessels){
+    v.t = (v.t + v.speed * 60 * (1 / 60)) % 1;
+    v.curve.getPointAt(v.t, vTmpA);
+    v.curve.getPointAt((v.t + 0.004) % 1, vTmpB);
+    const h = sampleSea(vTmpA.x, vTmpA.z, t, waveAmp);
+    v.obj.position.set(vTmpA.x, h * v.bob - 0.5, vTmpA.z);
+    v.obj.rotation.y = Math.atan2(vTmpB.x - vTmpA.x, vTmpB.z - vTmpA.z);
+    const hf = sampleSea(vTmpA.x + 20, vTmpA.z, t, waveAmp);
+    const hs = sampleSea(vTmpA.x, vTmpA.z + 20, t, waveAmp);
+    v.obj.rotation.x = clamp((hf - h) / 20, -0.09, 0.09) * v.bob * 1.6;
+    v.obj.rotation.z = clamp((hs - h) / 20, -0.09, 0.09) * v.bob * 1.6;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   BIRDS — a small flock working the updraft off the towers
+   ═══════════════════════════════════════════════════════════════════════════ */
+function buildBirds(){
+  const N = 26;
+  const g = new THREE.BufferGeometry();
+  // body + two wing quads; wings flap in the vertex shader by |x|
+  const verts = new Float32Array([
+    -0.15, 0, -0.5,  0.15, 0, -0.5,  0, 0, 0.7,          // body
+    -0.1, 0, -0.2,  -1.5, 0, -0.15, -1.4, 0, 0.25,        // left wing
+    -0.1, 0, 0.25,  -0.1, 0, -0.2,  -1.4, 0, 0.25,
+     0.1, 0, -0.2,   1.4, 0, 0.25,   1.5, 0, -0.15,       // right wing
+     0.1, 0, 0.25,   1.4, 0, 0.25,   0.1, 0, -0.2
+  ]);
+  g.setAttribute('position', new THREE.BufferAttribute(verts, 3));
+  g.computeVertexNormals();
+  const phases = new Float32Array(N);
+  for (let i = 0; i < N; i++) phases[i] = Math.random() * Math.PI * 2;
+
+  const mat = withStraitFog(new THREE.MeshStandardMaterial({
+    color: 0x2a2c31, roughness: 1, side: THREE.DoubleSide, envMapIntensity: 0.2
+  }));
+  const flapU = { value: 0 };
+  const prevCompile = mat.onBeforeCompile;
+  mat.onBeforeCompile = (shader) => {
+    prevCompile(shader);
+    shader.uniforms.uFlapTime = flapU;
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', '#include <common>\n attribute float aPhase;\n uniform float uFlapTime;')
+      .replace('#include <begin_vertex>',
+        `#include <begin_vertex>
+         float wing = abs(transformed.x);
+         float flap = sin(uFlapTime * 7.5 + aPhase);
+         transformed.y += flap * wing * wing * 0.45;
+         transformed.x *= 1.0 - abs(flap) * 0.12;`);
+  };
+  mat.customProgramCacheKey = () => 'birds';
+
+  const mesh = new THREE.InstancedMesh(g, mat, N);
+  mesh.geometry.setAttribute('aPhase', new THREE.InstancedBufferAttribute(phases, 1));
+  mesh.frustumCulled = false;
+  scene.add(mesh);
+
+  const flock = [];
+  for (let i = 0; i < N; i++){
+    flock.push({
+      cx: (Math.random() - 0.5) * 900,
+      cz: (Math.random() - 0.5) * 1500,
+      r: 90 + Math.random() * 260,
+      y: 88 + Math.random() * 120,
+      a: Math.random() * Math.PI * 2,
+      w: (0.10 + Math.random() * 0.16) * (Math.random() < 0.5 ? -1 : 1),
+      s: 1.9 + Math.random() * 1.3   // ~6–10m span: readable at range, not a pterodactyl
+    });
+  }
+  return { mesh, flock, flapU };
+}
+const birds = buildBirds();
+function updateBirds(t, dt){
+  const m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), s = new THREE.Vector3(1, 1, 1), p = new THREE.Vector3();
+  birds.flapU.value = t;
+  birds.flock.forEach((b, i) => {
+    b.a += b.w * dt;
+    const x = b.cx + Math.cos(b.a) * b.r;
+    const z = b.cz + Math.sin(b.a) * b.r * 1.3;
+    const y = b.y + Math.sin(t * 0.6 + i) * 9;
+    p.set(x, y, z);
+    e.set(Math.sin(t * 0.9 + i) * 0.08, Math.atan2(-Math.sin(b.a) * b.w, -Math.cos(b.a) * b.w * 1.3) + Math.PI / 2, Math.sign(b.w) * 0.32);
+    q.setFromEuler(e);
+    s.setScalar(b.s);
+    m.compose(p, q, s);
+    birds.mesh.setMatrixAt(i, m);
+  });
+  birds.mesh.instanceMatrix.needsUpdate = true;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   SPRAY — a shared particle pool for blows, breaches and fluke slaps
+   ═══════════════════════════════════════════════════════════════════════════ */
+const SPRAY_MAX = 1400;
+const sprayPos = new Float32Array(SPRAY_MAX * 3);
+const sprayVel = new Float32Array(SPRAY_MAX * 3);
+const sprayLife = new Float32Array(SPRAY_MAX);
+const spraySize = new Float32Array(SPRAY_MAX);
+const sprayGeo = new THREE.BufferGeometry();
+sprayGeo.setAttribute('position', new THREE.BufferAttribute(sprayPos, 3));
+sprayGeo.setAttribute('aLife', new THREE.BufferAttribute(sprayLife, 1));
+sprayGeo.setAttribute('aSize', new THREE.BufferAttribute(spraySize, 1));
+const sprayMat = new THREE.ShaderMaterial({
+  transparent: true, depthWrite: false,
+  uniforms: { uPix: { value: renderer.getPixelRatio() }, uTint: { value: new THREE.Color(0xdfe9ef) } },
+  vertexShader: `
+    attribute float aLife; attribute float aSize;
+    varying float vLife;
+    uniform float uPix;
+    void main(){
+      vLife = aLife;
+      vec4 mv = modelViewMatrix * vec4(position, 1.0);
+      gl_PointSize = aSize * uPix * 260.0 / max(-mv.z, 1.0);
+      gl_Position = projectionMatrix * mv;
+    }`,
+  fragmentShader: `
+    varying float vLife;
+    uniform vec3 uTint;
+    void main(){
+      if (vLife <= 0.0) discard;
+      vec2 d = gl_PointCoord - 0.5;
+      float r = length(d);
+      float a = smoothstep(0.5, 0.06, r) * clamp(vLife, 0.0, 1.0);
+      gl_FragColor = vec4(uTint, a * 0.85);
+    }`
+});
+const sprayPoints = new THREE.Points(sprayGeo, sprayMat);
+sprayPoints.frustumCulled = false;
+scene.add(sprayPoints);
+let sprayCursor = 0;
+function emitSpray(x, y, z, count, power, spread, upBias){
+  for (let i = 0; i < count; i++){
+    const k = sprayCursor % SPRAY_MAX;
+    sprayCursor++;
+    sprayPos[k * 3] = x + (Math.random() - 0.5) * spread;
+    sprayPos[k * 3 + 1] = y + Math.random() * 0.6;
+    sprayPos[k * 3 + 2] = z + (Math.random() - 0.5) * spread;
+    const a = Math.random() * Math.PI * 2;
+    const r = Math.random() ** 0.6;
+    sprayVel[k * 3] = Math.cos(a) * r * power * 0.55;
+    sprayVel[k * 3 + 1] = (upBias + Math.random() * 0.8) * power;
+    sprayVel[k * 3 + 2] = Math.sin(a) * r * power * 0.55;
+    sprayLife[k] = 0.8 + Math.random() * 0.9;
+    spraySize[k] = 0.35 + Math.random() * 1.1;
+  }
+}
+function updateSpray(dt){
+  let alive = false;
+  for (let i = 0; i < SPRAY_MAX; i++){
+    if (sprayLife[i] <= 0) continue;
+    alive = true;
+    sprayLife[i] -= dt * 0.62;
+    sprayVel[i * 3 + 1] -= 9.81 * dt * 0.42;
+    sprayPos[i * 3]     += sprayVel[i * 3] * dt;
+    sprayPos[i * 3 + 1] += sprayVel[i * 3 + 1] * dt;
+    sprayPos[i * 3 + 2] += sprayVel[i * 3 + 2] * dt;
+    if (sprayPos[i * 3 + 1] < 0){ sprayLife[i] = Math.min(sprayLife[i], 0.14); sprayVel[i * 3 + 1] *= -0.2; }
+  }
+  if (alive || sprayCursor > 0){
+    sprayGeo.attributes.position.needsUpdate = true;
+    sprayGeo.attributes.aLife.needsUpdate = true;
+    sprayGeo.attributes.aSize.needsUpdate = true;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   HUMPBACKS
+   Long white pectorals, a knobbly rostrum, a notched fluke, and a body that
+   undulates *dorsoventrally* — up and down, the way a whale actually swims.
+   ═══════════════════════════════════════════════════════════════════════════ */
+function buildWhaleGeometry(){
+  const parts = [];
+  const L = 14;   // a modest adult
+
+  // body: a sphere pushed into a whale by a length-wise profile
+  const body = new THREE.SphereGeometry(1, 30, 20);
+  const bp = body.attributes.position;
+  const bc = [];
+  const grey = new THREE.Color(0x2c3238);
+  const belly = new THREE.Color(0xd9d5cb);
+  const tmp = new THREE.Color();
+  for (let i = 0; i < bp.count; i++){
+    const u = bp.getZ(i);                     // -1 tail .. +1 head
+    const t = (u + 1) / 2;
+    // girth profile: blunt head, thick shoulders, thin peduncle
+    const girth = Math.pow(Math.sin(Math.pow(t, 0.72) * Math.PI), 0.62) * (0.55 + 0.45 * smoothstep(0, 0.35, t));
+    const rw = girth * 1.28;
+    const rh = girth * 1.42 * (1 - 0.35 * smoothstep(0.62, 1, 1 - t));   // flatten toward the tail
+    bp.setX(i, bp.getX(i) * rw);
+    bp.setY(i, bp.getY(i) * rh);
+    bp.setZ(i, u * (L / 2));
+    // dark above, white below — the humpback's countershading
+    const under = smoothstep(0.15, -0.55, bp.getY(i) / Math.max(rh, 0.001));
+    tmp.copy(grey).lerp(belly, under * 0.92);
+    tmp.offsetHSL(0, 0, (Math.random() - 0.5) * 0.03);
+    bc.push(tmp.r, tmp.g, tmp.b);
+  }
+  body.setAttribute('color', new THREE.Float32BufferAttribute(bc, 3));
+  body.computeVertexNormals();
+  parts.push(body);
+
+  const paint = (geo, hex) => {
+    const col = new THREE.Color(hex);
+    const arr = new Float32Array(geo.attributes.position.count * 3);
+    for (let i = 0; i < geo.attributes.position.count; i++){
+      arr[i * 3] = col.r; arr[i * 3 + 1] = col.g; arr[i * 3 + 2] = col.b;
+    }
+    geo.setAttribute('color', new THREE.BufferAttribute(arr, 3));
+    return geo;
+  };
+
+  // pectoral fins — a third of the body long, and white. The giveaway.
+  for (const sx of [-1, 1]){
+    const fin = new THREE.SphereGeometry(1, 14, 9);
+    const fp = fin.attributes.position;
+    for (let i = 0; i < fp.count; i++){
+      const zz = fp.getZ(i);
+      // long, scalloped, paddle-shaped — a third of the body, which is the tell
+      fp.setX(i, fp.getX(i) * (0.66 - zz * 0.10));
+      fp.setY(i, fp.getY(i) * 0.16);
+      fp.setZ(i, zz * 3.1);
+    }
+    fin.computeVertexNormals();
+    fin.rotateY(sx * 0.50);
+    fin.rotateZ(sx * -0.30);
+    fin.translate(sx * 1.7, -0.45, 1.4);
+    paint(fin, 0xf0ece2);
+    parts.push(fin);
+  }
+
+  // dorsal fin on its hump
+  const hump = new THREE.SphereGeometry(1, 10, 8);
+  const hp = hump.attributes.position;
+  for (let i = 0; i < hp.count; i++){
+    hp.setX(i, hp.getX(i) * 0.42); hp.setY(i, hp.getY(i) * 0.5); hp.setZ(i, hp.getZ(i) * 1.5);
+  }
+  hump.computeVertexNormals();
+  hump.translate(0, 0.85, -2.2);
+  paint(hump, 0x2c3238);
+  parts.push(hump);
+
+  const dorsal = new THREE.ConeGeometry(0.42, 1.0, 6);
+  dorsal.rotateX(-0.5);
+  dorsal.translate(0, 1.35, -2.4);
+  paint(dorsal, 0x2c3238);
+  parts.push(dorsal);
+
+  // fluke — wide, thin, and notched in the middle
+  const fluke = new THREE.Shape();
+  fluke.moveTo(0, 0);
+  fluke.bezierCurveTo(1.4, 0.3, 2.9, 0.9, 3.6, 1.9);
+  fluke.bezierCurveTo(2.6, 1.5, 1.2, 1.15, 0, 1.5);      // trailing edge into the notch
+  fluke.bezierCurveTo(-1.2, 1.15, -2.6, 1.5, -3.6, 1.9);
+  fluke.bezierCurveTo(-2.9, 0.9, -1.4, 0.3, 0, 0);
+  const flukeGeo = new THREE.ExtrudeGeometry(fluke, { depth: 0.18, bevelEnabled: true, bevelSize: 0.06, bevelThickness: 0.05, bevelSegments: 1, curveSegments: 8 });
+  flukeGeo.rotateX(Math.PI / 2);
+  flukeGeo.translate(0, 0, -L / 2 - 0.4);
+  paint(flukeGeo, 0x24292e);
+  parts.push(flukeGeo);
+
+  // tubercles — the knobs on the rostrum, and they're what sell it up close
+  for (let i = 0; i < 12; i++){
+    const knob = new THREE.SphereGeometry(0.14, 6, 5);
+    const side = (i % 2 ? 1 : -1) * (0.12 + Math.random() * 0.5);
+    knob.translate(side, 0.55 + Math.random() * 0.15, 4.4 + Math.random() * 2.2);
+    paint(knob, 0x3a4148);
+    parts.push(knob);
+  }
+  // blowholes
+  for (const sx of [-0.16, 0.16]){
+    const bh = new THREE.SphereGeometry(0.12, 6, 5);
+    bh.scale(1, 0.5, 1.6);
+    bh.translate(sx, 0.92, 3.1);
+    paint(bh, 0x14181c);
+    parts.push(bh);
+  }
+
+  const geo = mergeParts(parts, 'whale');
+  geo.computeVertexNormals();
+  return geo;
+}
+const WHALE_GEO = buildWhaleGeometry();
+
+const whaleMat = withStraitFog(new THREE.MeshStandardMaterial({
+  vertexColors: true, roughness: 0.42, metalness: 0.05, envMapIntensity: 0.9
+}));
+{ // add the swimming undulation on top of the fog injection
+  const base = whaleMat.onBeforeCompile;
+  // NB: a plain function, not an arrow — `this` must be the *cloned* material,
+  // so each whale gets its own shader handle and beats its own tail.
+  whaleMat.onBeforeCompile = function (shader){
+    base(shader);
+    shader.uniforms.uBendPhase = { value: 0 };
+    shader.uniforms.uBendAmp = { value: 0.12 };
+    this.userData.shader = shader;
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', '#include <common>\n uniform float uBendPhase; uniform float uBendAmp;')
+      .replace('#include <begin_vertex>',
+        `#include <begin_vertex>
+         float tailT = clamp((-transformed.z + 2.0) / 9.0, 0.0, 1.0);
+         float bend = sin(transformed.z * 0.34 + uBendPhase) * uBendAmp * tailT * tailT;
+         transformed.y += bend * 3.0;`);
+  };
+  whaleMat.customProgramCacheKey = () => 'whale';
+}
+/* Each whale owns a material clone so its tail beats to its own rhythm. */
+function newWhaleMaterial(){
+  const m = whaleMat.clone();
+  m.onBeforeCompile = whaleMat.onBeforeCompile;   // rebound to the clone via `this`
+  m.customProgramCacheKey = () => 'whale';
+  m.userData = {};
+  return m;
+}
+
+const whales = [];
+const WHALE_LIFE = 118;   // seconds before the pod moves on
+
+function whaleSafe(x, z){
+  if (!isWater(x, z)) return false;
+  if (Math.abs(z) > channelHalf(x) - 190) return false;
+  if (terrainY(x, z) > -14) return false;
+  // give the tower caissons a wide berth
+  for (const tz of [-MAIN_HALF, MAIN_HALF]){
+    if (Math.hypot(x - 0, z - tz) < 130) return false;
+  }
+  return true;
+}
+
+function spawnPod(){
+  for (const w of whales) scene.remove(w.mesh);
+  whales.length = 0;
+
+  const n = 1 + Math.floor(Math.random() * 5);      // 1–5, a loose group
+  // pick a lead position in open water, west of the bridge where they'd come in
+  let lx = -700 - Math.random() * 900;
+  let lz = (Math.random() - 0.5) * 500;
+  let guard = 0;
+  while (!whaleSafe(lx, lz) && guard++ < 200){
+    lx = (Math.random() - 0.5) * 3200;
+    lz = (Math.random() - 0.5) * 900;
+  }
+
+  for (let i = 0; i < n; i++){
+    const mat = newWhaleMaterial();
+    const mesh = new THREE.Mesh(WHALE_GEO, mat);
+    mesh.castShadow = true;
+    scene.add(mesh);
+    let px = lx + (Math.random() - 0.5) * 260;
+    let pz = lz + (Math.random() - 0.5) * 220;
+    let g2 = 0;
+    while (!whaleSafe(px, pz) && g2++ < 60){
+      px = lx + (Math.random() - 0.5) * 300;
+      pz = lz + (Math.random() - 0.5) * 260;
+    }
+    whales.push({
+      mesh, mat,
+      x: px, z: pz, y: -8,
+      heading: Math.random() * Math.PI * 2,
+      speed: 3.4 + Math.random() * 1.6,
+      scale: 0.86 + Math.random() * 0.5,
+      phase: Math.random() * Math.PI * 2,
+      // stagger the pod so something is always happening the moment they arrive
+      state: i === 0 ? 'surface' : (i === 1 ? 'breach' : 'cruise'),
+      timer: i === 0 ? 4.5 : (i === 1 ? 3.6 : 0.6 + Math.random() * 3.5),
+      age: 0,
+      pitch: 0, roll: 0,
+      breachT: 0,
+      splashed: false
+    });
+  }
+  updateWhaleReadout();
+}
+
+function updateWhales(t, dt, waveAmp){
+  for (let i = whales.length - 1; i >= 0; i--){
+    const w = whales[i];
+    w.age += dt;
+    if (w.age > WHALE_LIFE){
+      scene.remove(w.mesh);
+      w.mat.dispose();
+      whales.splice(i, 1);
+      updateWhaleReadout();
+      continue;
+    }
+
+    w.timer -= dt;
+    // steer away from land and from the towers before anything else
+    const ahead = 220;
+    const px = w.x + Math.sin(w.heading) * ahead;
+    const pz = w.z + Math.cos(w.heading) * ahead;
+    if (!whaleSafe(px, pz)){
+      const toCentreX = -Math.sign(w.x) * 0.4;
+      const toCentreZ = -Math.sign(w.z);
+      const want = Math.atan2(Math.sign(toCentreX) * 0.35 + (Math.random() - 0.5) * 0.4, toCentreZ);
+      let d = want - w.heading;
+      while (d > Math.PI) d -= Math.PI * 2;
+      while (d < -Math.PI) d += Math.PI * 2;
+      w.heading += clamp(d, -1.4 * dt, 1.4 * dt) * 1.6;
+      if (w.state === 'breach') w.state = 'cruise';
+    } else {
+      w.heading += Math.sin(t * 0.23 + w.phase) * 0.16 * dt;
+    }
+
+    if (w.timer <= 0){
+      const roll = Math.random();
+      if (w.state === 'cruise'){
+        if (roll < 0.40)      { w.state = 'surface'; w.timer = 4.5; w.splashed = false; }
+        else if (roll < 0.66) { w.state = 'breach';  w.timer = 3.6; w.breachT = 0; w.splashed = false; }
+        else if (roll < 0.86) { w.state = 'fluke';   w.timer = 3.2; w.splashed = false; }
+        else                  { w.state = 'cruise';  w.timer = 3 + Math.random() * 4; }
+      } else {
+        w.state = 'cruise';
+        w.timer = 3 + Math.random() * 5;
+      }
+    }
+
+    const surfaceY = sampleSea(w.x, w.z, t, waveAmp);
+    let targetY, targetPitch;
+    let speedMul = 1;
+
+    switch (w.state){
+      case 'surface': {
+        const k = clamp(w.timer / 4.5, 0, 1);
+        const arch = Math.sin((1 - k) * Math.PI);
+        targetY = surfaceY - 3.4 + arch * 4.0;             // rolls up, blows, arches under
+        targetPitch = -arch * 0.18;
+        if (!w.splashed && arch > 0.75){
+          w.splashed = true;
+          const bx = w.x + Math.sin(w.heading) * 4.2 * w.scale;
+          const bz = w.z + Math.cos(w.heading) * 4.2 * w.scale;
+          emitSpray(bx, surfaceY + 1.2, bz, 60, 7.5, 1.1, 1.7);   // the blow
+          addRipple(w.x, w.z, 0.55);
+        }
+        break;
+      }
+      case 'breach': {
+        w.breachT += dt;
+        const k = clamp(w.breachT / 2.4, 0, 1);
+        const launch = Math.sin(k * Math.PI);
+        targetY = surfaceY - 5 + launch * 17.5;
+        targetPitch = launch * 0.95 - k * 0.5;
+        speedMul = 1 + launch * 1.6;
+        if (!w.splashed && k > 0.62){
+          w.splashed = true;
+          emitSpray(w.x, surfaceY + 1, w.z, 200, 13, 7, 0.9);      // the crash
+          addRipple(w.x, w.z, 1.5);
+        }
+        if (k >= 1){ w.state = 'cruise'; w.timer = 6 + Math.random() * 6; }
+        break;
+      }
+      case 'fluke': {
+        const k = clamp(w.timer / 3.2, 0, 1);
+        const slap = Math.sin((1 - k) * Math.PI * 2);
+        targetY = surfaceY - 2.6;
+        targetPitch = -0.80 - slap * 0.55;                 // head down, flukes clear the water, slap
+        if (!w.splashed && slap < -0.6){
+          w.splashed = true;
+          const tx = w.x - Math.sin(w.heading) * 7 * w.scale;
+          const tz = w.z - Math.cos(w.heading) * 7 * w.scale;
+          emitSpray(tx, surfaceY, tz, 130, 10, 5, 1.2);
+          addRipple(tx, tz, 1.15);
+        }
+        if (k <= 0.02) w.splashed = false;
+        break;
+      }
+      default:
+        // The sea is opaque: a whale at -5m is not "submerged", it is DELETED.
+        // Humpbacks travel logging at the surface anyway — so the back and the
+        // dorsal hump ride the waterline, and only a sound takes them under.
+        targetY = surfaceY - 1.55 - Math.sin(t * 0.32 + w.phase) * 0.85;
+        targetPitch = Math.sin(t * 0.32 + w.phase) * 0.05;
+    }
+
+    w.x += Math.sin(w.heading) * w.speed * speedMul * dt;
+    w.z += Math.cos(w.heading) * w.speed * speedMul * dt;
+    // A breach is ballistic — follow the arc exactly. Easing toward it means the
+    // whale never actually leaves the water, it just bulges at the surface.
+    const follow = w.state === 'breach' ? 1 : (1 - Math.exp(-3.2 * dt));
+    w.y = lerp(w.y, targetY, follow);
+    w.pitch = lerp(w.pitch, targetPitch, 1 - Math.exp(-3.4 * dt));
+    w.roll = lerp(w.roll, Math.sin(t * 0.7 + w.phase) * 0.1, 1 - Math.exp(-2 * dt));
+
+    // a wake wherever the body is near the surface
+    if (w.y > surfaceY - 6 && Math.random() < dt * 6.0){
+      addRipple(w.x, w.z, 0.26 + Math.random() * 0.20);
+    }
+
+    w.mesh.position.set(w.x, w.y, w.z);
+    w.mesh.rotation.set(w.pitch, w.heading, w.roll);
+    w.mesh.scale.setScalar(w.scale);
+
+    const sh = w.mat.userData.shader;
+    if (sh){
+      const beat = w.state === 'breach' ? 5.2 : w.state === 'fluke' ? 1.2 : 2.1;
+      sh.uniforms.uBendPhase.value = t * beat + w.phase;
+      sh.uniforms.uBendAmp.value = w.state === 'fluke' ? 0.30 : 0.13;
+    }
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   COMET — head, tail, and a bay that answers
+   ═══════════════════════════════════════════════════════════════════════════ */
+function radialTexture(inner, outer){
+  const c = document.createElement('canvas');
+  c.width = c.height = 128;
+  const g = c.getContext('2d');
+  const grd = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+  grd.addColorStop(0, inner);
+  grd.addColorStop(0.22, outer);
+  grd.addColorStop(1, 'rgba(255,210,140,0)');
+  g.fillStyle = grd;
+  g.fillRect(0, 0, 128, 128);
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+const glowTex = radialTexture('rgba(255,255,245,1)', 'rgba(255,196,110,0.55)');
+
+const comet = {
+  active: false, t: 0, dur: 5.2,
+  from: new THREE.Vector3(), to: new THREE.Vector3(),
+  group: new THREE.Group()
+};
+{
+  const head = new THREE.Sprite(new THREE.SpriteMaterial({
+    map: glowTex, color: 0xfff0d0, blending: THREE.AdditiveBlending,
+    depthWrite: false, transparent: true, opacity: 1
+  }));
+  head.scale.setScalar(200);
+  comet.head = head;
+  comet.group.add(head);
+
+  const core = new THREE.Sprite(new THREE.SpriteMaterial({
+    map: glowTex, color: 0xffffff, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true
+  }));
+  core.scale.setScalar(62);
+  comet.group.add(core);
+
+  // the tail: a soft cone of sprites, longest and thinnest at the far end.
+  // Sprites (radial alpha) mean no hard-edged halo anywhere.
+  comet.tail = [];
+  for (let i = 0; i < 80; i++){
+    const k = i / 79;
+    const s = new THREE.Sprite(new THREE.SpriteMaterial({
+      map: glowTex,
+      color: new THREE.Color(0xffd27a).lerp(new THREE.Color(0xff9a3c), k * 0.55),
+      blending: THREE.AdditiveBlending, depthWrite: false, transparent: true,
+      opacity: (1 - k) ** 1.5 * 0.62
+    }));
+    s.scale.setScalar(lerp(120, 380, k));
+    comet.tail.push({ sprite: s, k });
+    comet.group.add(s);
+  }
+  comet.group.visible = false;
+  comet.group.frustumCulled = false;
+  scene.add(comet.group);
+}
+function launchComet(){
+  if (comet.active) return;
+  // roughly perpendicular to the span: crosses the strait along X, above the deck
+  // Perpendicular to the span: it crosses the strait along X, over the deck,
+  // and stays inside the arc a camera pointed at the bridge can actually see.
+  const dir = Math.random() < 0.5 ? 1 : -1;
+  const z = (Math.random() - 0.5) * 500;
+  comet.from.set(-dir * 4600, 1250 + Math.random() * 500, z - dir * 500);
+  comet.to.set(dir * 4600, 430 + Math.random() * 260, z + dir * 500);
+  comet.t = 0;
+  comet.active = true;
+  comet.group.visible = true;
+}
+const cometPos = new THREE.Vector3();
+const cometPrev = new THREE.Vector3();
+function updateComet(dt){
+  if (!comet.active){
+    state.cometStrength = lerp(state.cometStrength, 0, 1 - Math.exp(-5 * dt));
+    if (state.cometStrength < 0.001) state.cometStrength = 0;
+    cometLight.intensity = state.cometStrength * 3400;
+    skyUniforms.uCometStr.value = state.cometStrength;
+    return;
+  }
+  comet.t += dt / comet.dur;
+  if (comet.t >= 1){
+    comet.active = false;
+    comet.group.visible = false;
+    return;
+  }
+  const k = comet.t;
+  cometPos.lerpVectors(comet.from, comet.to, k);
+  cometPos.y += Math.sin(k * Math.PI) * 260;              // a lazy arc
+  cometPrev.lerpVectors(comet.from, comet.to, Math.max(0, k - 0.02));
+  const dirV = cometPos.clone().sub(cometPrev).normalize();
+
+  comet.group.position.set(0, 0, 0);
+  comet.head.position.copy(cometPos);
+  comet.group.children[1].position.copy(cometPos);
+  const fade = Math.sin(clamp(k, 0, 1) * Math.PI) ** 0.35;
+  comet.head.material.opacity = fade;
+  comet.group.children[1].material.opacity = fade;
+
+  for (const seg of comet.tail){
+    seg.sprite.position.copy(cometPos).addScaledVector(dirV, -seg.k * 2100);
+    seg.sprite.material.opacity = (1 - seg.k) ** 1.5 * 0.68 * fade;
+  }
+
+  const power = Math.sin(k * Math.PI) ** 0.6;
+  state.cometStrength = power;
+  skyUniforms.uCometStr.value = power * 0.9;
+  skyUniforms.uCometPos.value.copy(cometPos).normalize().multiplyScalar(1);
+  seaUniforms.uCometPos.value.copy(cometPos);
+  cometLight.position.copy(cometPos);
+  cometLight.intensity = power * 1900;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   RAIN + LIGHTNING
+   ═══════════════════════════════════════════════════════════════════════════ */
+const RAIN_N = 26000;
+const rainGeo = new THREE.BufferGeometry();
+{
+  const p = new Float32Array(RAIN_N * 3);
+  const seed = new Float32Array(RAIN_N);
+  for (let i = 0; i < RAIN_N; i++){
+    // A tight column around the camera. Spread the same drops over a 1.8km box
+    // and the near-field density drops to about a dozen — invisible rain.
+    p[i * 3] = (Math.random() - 0.5) * 520;
+    p[i * 3 + 1] = Math.random() * 420;
+    p[i * 3 + 2] = (Math.random() - 0.5) * 520;
+    seed[i] = Math.random();
+  }
+  rainGeo.setAttribute('position', new THREE.BufferAttribute(p, 3));
+  rainGeo.setAttribute('aSeed', new THREE.BufferAttribute(seed, 1));
+}
+const rainMat = new THREE.ShaderMaterial({
+  transparent: true, depthWrite: false, blending: THREE.NormalBlending,
+  uniforms: {
+    uTime: { value: 0 }, uAmount: { value: 0 }, uOrigin: { value: new THREE.Vector3() },
+    uPix: { value: renderer.getPixelRatio() }, uTint: { value: new THREE.Color(0xa8bccd) }
+  },
+  vertexShader: `
+    attribute float aSeed;
+    uniform float uTime, uAmount, uPix;
+    uniform vec3 uOrigin;
+    varying float vA;
+    void main(){
+      vec3 p = position;
+      float fall = mod(p.y - uTime * (150.0 + aSeed * 90.0), 420.0);
+      p.y = fall;
+      p.x += uOrigin.x + (420.0 - fall) * 0.16;    // slanted by the wind
+      p.z += uOrigin.z;
+      vA = step(aSeed, uAmount);
+      vec4 mv = modelViewMatrix * vec4(p, 1.0);
+      gl_PointSize = clamp((1.1 + aSeed * 1.1) * uPix * 150.0 / max(-mv.z, 1.0), 1.0, 11.0);
+      gl_Position = projectionMatrix * mv;
+    }`,
+  fragmentShader: `
+    varying float vA;
+    uniform vec3 uTint;
+    void main(){
+      if (vA < 0.5) discard;
+      vec2 d = gl_PointCoord - 0.5;
+      // a hard, thin, vertical streak — round blobs read as snow, not rain
+      float m = smoothstep(0.5, 0.05, length(vec2(d.x * 6.5, d.y * 0.9)));
+      gl_FragColor = vec4(uTint, m * 0.34);
+    }`
+});
+const rain = new THREE.Points(rainGeo, rainMat);
+rain.frustumCulled = false;
+scene.add(rain);
+
+/* Wet surfaces: asphalt darkens, gloss comes up, puddles appear. */
+const puddleMat = new THREE.MeshStandardMaterial({
+  color: 0x1a1d22, roughness: 0.05, metalness: 0.55, transparent: true, opacity: 0, envMapIntensity: 1.6
+});
+function buildPuddles(){
+  const geo = new THREE.CircleGeometry(1, 14);
+  geo.rotateX(-Math.PI / 2);
+  const N = 90;
+  const mesh = new THREE.InstancedMesh(geo, puddleMat, N);
+  const m = new THREE.Matrix4(), q = new THREE.Quaternion(), s = new THREE.Vector3(), p = new THREE.Vector3();
+  for (let i = 0; i < N; i++){
+    const z = (Math.random() - 0.5) * (ROAD_END * 1.94);
+    const x = (Math.random() - 0.5) * (DECK_HALF_W * 1.85);
+    p.set(x, roadY(z) + 0.09, z);
+    s.set(1.6 + Math.random() * 5.5, 1, 2.5 + Math.random() * 9);
+    m.compose(p, q, s);
+    mesh.setMatrixAt(i, m);
+  }
+  mesh.instanceMatrix.needsUpdate = true;
+  scene.add(mesh);
+  return mesh;
+}
+buildPuddles();
+
+const bolt = new THREE.Line(
+  new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(new Float32Array(3 * 24), 3)),
+  new THREE.LineBasicMaterial({ color: 0xf2f6ff, transparent: true, opacity: 0 })
+);
+bolt.frustumCulled = false;
+scene.add(bolt);
+let nextStrike = 4;
+function strike(){
+  const p = bolt.geometry.attributes.position;
+  let x = (Math.random() - 0.5) * 5200;
+  let z = (Math.random() - 0.5) * 5200;
+  let y = 1500;
+  for (let i = 0; i < 24; i++){
+    p.setXYZ(i, x, y, z);
+    x += (Math.random() - 0.5) * 140;
+    z += (Math.random() - 0.5) * 110;
+    y -= 1500 / 23;
+  }
+  p.needsUpdate = true;
+  bolt.geometry.computeBoundingSphere();
+  state.flash = 1;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   FOG BANK — soft radial wisps that pour east through the Gate.
+   Round sprites, never planes: no rectangular haze slabs anywhere.
+   ═══════════════════════════════════════════════════════════════════════════ */
+const wispTex = radialTexture('rgba(255,255,255,0.85)', 'rgba(255,255,255,0.42)');
+const WISPS = 54;
+const wispMat = new THREE.SpriteMaterial({
+  map: wispTex, color: 0xc9d4dc, transparent: true, opacity: 0,
+  depthWrite: false, blending: THREE.NormalBlending, fog: false
+});
+const wisps = [];
+for (let i = 0; i < WISPS; i++){
+  const s = new THREE.Sprite(wispMat.clone());
+  const size = 420 + Math.random() * 900;
+  s.scale.set(size, size * 0.42, 1);
+  wisps.push({
+    sprite: s,
+    x: (Math.random() - 0.5) * 9000,
+    y: 6 + Math.random() * 40,
+    z: (Math.random() - 0.5) * 2600,
+    speed: 12 + Math.random() * 26,
+    bob: Math.random() * Math.PI * 2,
+    op: 0.14 + Math.random() * 0.2
+  });
+  scene.add(s);
+}
+function updateWisps(t, dt, fogAmt, fogCol){
+  for (const w of wisps){
+    w.x += w.speed * dt * (0.4 + fogAmt);
+    if (w.x > 5200) w.x = -5200 - Math.random() * 600;
+    const yy = w.y + Math.sin(t * 0.12 + w.bob) * 5;
+    w.sprite.position.set(w.x, yy, w.z);
+    w.sprite.material.color.copy(fogCol);
+    // keep the bank over the water — it was smearing white across the hillsides
+    const edge = 1 - smoothstep(2600, 5200, Math.abs(w.x));
+    const overWater = 1 - smoothstep(channelHalf(w.x) - 620, channelHalf(w.x) - 200, Math.abs(w.z));
+    w.sprite.material.opacity = fogAmt * w.op * edge * overWater * 1.15;
+    w.sprite.visible = w.sprite.material.opacity > 0.004;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   TIME OF DAY — the colour script
+   ═══════════════════════════════════════════════════════════════════════════ */
+const SKY_KEYS = [
+  // elevation, zenith, horizon, sun colour, exposure
+  { e: -0.34, zen: 0x03060e, hor: 0x0a1322, sunC: 0x24304a, exp: 1.55 },
+  { e: -0.10, zen: 0x0b1730, hor: 0x2c3a52, sunC: 0x8a6a58, exp: 1.35 },
+  { e: -0.02, zen: 0x1d3560, hor: 0x9b5c46, sunC: 0xff7a3c, exp: 1.15 },
+  { e:  0.05, zen: 0x2a5590, hor: 0xe0a065, sunC: 0xffb46a, exp: 1.02 },
+  { e:  0.16, zen: 0x2f6ec0, hor: 0xd7dcd2, sunC: 0xffe0b0, exp: 0.98 },
+  { e:  0.45, zen: 0x2158c8, hor: 0xa9cbe8, sunC: 0xfff4e2, exp: 0.95 },
+  { e:  0.90, zen: 0x1c4fc4, hor: 0xbcd8ee, sunC: 0xfffaf0, exp: 0.92 }
+];
+const kZen = new THREE.Color(), kHor = new THREE.Color(), kSun = new THREE.Color();
+const tmpA = new THREE.Color(), tmpB = new THREE.Color();
+function skyForElevation(elev){
+  let i = 0;
+  while (i < SKY_KEYS.length - 2 && elev > SKY_KEYS[i + 1].e) i++;
+  const a = SKY_KEYS[i], b = SKY_KEYS[i + 1];
+  const k = clamp((elev - a.e) / (b.e - a.e), 0, 1);
+  kZen.setHex(a.zen).lerp(tmpA.setHex(b.zen), k);
+  kHor.setHex(a.hor).lerp(tmpA.setHex(b.hor), k);
+  kSun.setHex(a.sunC).lerp(tmpA.setHex(b.sunC), k);
+  return { exp: lerp(a.exp, b.exp, k) };
+}
+
+function todLabel(hour, elev){
+  if (elev < -0.14) return 'Night';
+  if (elev < -0.02) return hour < 12 ? 'First light' : 'Dusk';
+  if (elev < 0.075) return hour < 12 ? 'Sunrise' : 'Sunset';
+  if (elev < 0.20)  return hour < 12 ? 'Early morning' : 'Golden hour';
+  if (elev < 0.42)  return hour < 12 ? 'Morning' : 'Afternoon';
+  return 'Midday';
+}
+
+/* slider position → hour of day, eased so dawn and dusk get room to breathe */
+const TOD_STOPS = [[0, 5.4], [0.14, 8.0], [0.52, 16.0], [0.62, 17.6], [0.72, 18.6], [0.82, 19.9], [1, 24]];
+function hourForSlider(t){
+  for (let i = 0; i < TOD_STOPS.length - 1; i++){
+    const [t0, h0] = TOD_STOPS[i];
+    const [t1, h1] = TOD_STOPS[i + 1];
+    if (t <= t1) return lerp(h0, h1, (t - t0) / (t1 - t0));
+  }
+  return 24;
+}
+
+const sunDir = new THREE.Vector3();
+const moonDir = new THREE.Vector3();
+const fogCol = new THREE.Color();
+const horizonRef = new THREE.Color();
+
+function updateSky(dt){
+  const w = WEATHER[state.weather];
+
+  // The sun crosses the horizon fast, so a linear 06:00→24:00 slider spends 5%
+  // of its travel on the only light anyone cares about. These stops slow the
+  // slider down through sunrise and through the golden hour into dusk.
+  const hour = hourForSlider(state.timeOfDay);
+  const dayAngle = (hour - 6) / 12 * Math.PI;             // 0 at sunrise, π at sunset
+  const elev = Math.sin(dayAngle) * 0.98;                 // > 0 while the sun is up
+  const azim = lerp(Math.PI * 0.52, Math.PI * 1.48, clamp((hour - 6) / 12, -0.4, 1.6));
+  sunDir.set(Math.sin(azim) * Math.cos(Math.asin(clamp(elev, -1, 1))), elev, Math.cos(azim) * Math.cos(Math.asin(clamp(elev, -1, 1)))).normalize();
+  moonDir.copy(sunDir).multiplyScalar(-1);
+  moonDir.x *= 0.85; moonDir.z *= 0.85;
+  moonDir.normalize();
+
+  const nightF = smoothstep(0.06, -0.14, elev);
+  const sunUp = smoothstep(-0.09, 0.02, elev);
+  const key = skyForElevation(elev);
+
+  // weather cools and mutes the palette
+  const cool = w.cool;
+  kZen.lerp(tmpB.setHex(0x5d6b78), cool * 0.55 * (1 - nightF * 0.5));
+  kHor.lerp(tmpB.setHex(0x9aa7b2), cool * 0.6 * (1 - nightF * 0.5));
+  if (state.weather === 'storm'){
+    kZen.lerp(tmpB.setHex(0x141b24), 0.72);
+    kHor.lerp(tmpB.setHex(0x2c343e), 0.66);
+  }
+  if (state.weather === 'overcast'){
+    kZen.lerp(tmpB.setHex(0x7d8894), 0.62);
+    kHor.lerp(tmpB.setHex(0xa9b2bb), 0.6);
+  }
+  kZen.multiply(tmpB.setRGB(...w.tint));
+  kHor.multiply(tmpB.setRGB(...w.tint));
+
+  skyUniforms.uSunDir.value.copy(sunDir);
+  skyUniforms.uMoonDir.value.copy(moonDir);
+  skyUniforms.uZenith.value.copy(kZen);
+  skyUniforms.uHorizon.value.copy(kHor);
+  skyUniforms.uSunCol.value.copy(kSun);
+  skyUniforms.uSunUp.value = sunUp;
+  skyUniforms.uNight.value = nightF;
+  skyUniforms.uHazePow.value = lerp(4.2, 2.2, cool + (state.weather === 'overcast' ? 0.4 : 0));
+  skyUniforms.uCloudCover.value = w.cover;
+  horizonRef.copy(kHor);
+
+  // ground/haze colour under the horizon
+  skyUniforms.uGroundCol.value.copy(kHor).multiplyScalar(0.72).lerp(tmpB.setHex(0x2a3138), 0.35 + nightF * 0.3);
+
+  // ── fog: a bank with a top, not a global grey wash ──
+  const fogAmt = state.fog;
+  fogCol.copy(kHor).lerp(tmpB.setHex(0xdfe6ea), 0.28 * (1 - nightF));
+  fogCol.lerp(tmpB.setHex(0x0d141c), nightF * 0.72);
+  fogCol.multiplyScalar(lerp(0.9, 1.05, 1 - nightF));
+  fogUniforms.uFogCol.value.copy(fogCol);
+
+  const bankStrength = fogAmt * w.fogBoost;
+  fogUniforms.uFogDens.value = bankStrength * 0.0034;
+  // The bank has a shoulder that RISES with the slider. Low: it hugs the water
+  // and the deck rides clear above it. Full: the shoulder reaches the roadway
+  // and the towers are the only thing left standing in daylight.
+  fogUniforms.uFogBase.value = lerp(2, 56, Math.pow(fogAmt, 0.9));
+  fogUniforms.uFogFall.value = lerp(16, 42, fogAmt);
+  fogUniforms.uAirDens.value = w.haze + fogAmt * 0.0000075;
+
+  // clouds
+  cloudDecks.forEach((deck, i) => {
+    const u = deck.material.uniforms;
+    u.uCover.value = clamp(w.cover * (i === 0 ? 1 : i === 1 ? 0.78 : 0.5) + (i === 2 ? 0.06 : 0), 0, 1);
+    u.uDark.value = w.cloudDark * (i === 0 ? 1 : 0.82);
+    u.uOpacity.value = (i === 2 ? 0.55 : 0.95) * (0.35 + w.cover * 0.75);
+    u.uNight.value = nightF;
+    u.uBase.value.copy(kHor).lerp(tmpB.setHex(0xffffff), 0.45);
+    deck.position.y = w.cloudY * (i === 0 ? 1 : i === 1 ? 1.5 : 2.2);
+    deck.position.x = camera.position.x * 0.4;
+    deck.position.z = camera.position.z * 0.4;
+  });
+
+  // ── lights ──
+  const sunDist = 4200;
+  sun.position.copy(sunDir).multiplyScalar(sunDist);
+  sun.target.position.set(0, 0, 0);
+  sun.color.copy(kSun);
+  sun.intensity = 3.4 * sunUp * w.sunMul;
+  sun.castShadow = sun.intensity > 0.05;
+
+  moonLight.position.copy(moonDir).multiplyScalar(3600);
+  moonLight.intensity = 0.32 * nightF * smoothstep(0, 0.2, moonDir.y) * (1 - w.cover * 0.6);
+
+  hemi.color.copy(kHor);
+  hemi.groundColor.setHex(nightF > 0.5 ? 0x0d1218 : 0x4a4436);
+  hemi.intensity = lerp(0.95, 0.10, nightF) * w.ambMul + w.cover * 0.35 * (1 - nightF);
+
+  renderer.toneMappingExposure = key.exp * w.expo * (1 + state.cometStrength * 0.25);
+
+  // ── the night lights come up ──
+  const lightUp = clamp(nightF * 1.15 + (w.sunMul < 0.25 ? 0.25 : 0), 0, 1);
+  windowMat.opacity = lightUp * 0.92;
+  lampMat.color.setHex(0xffc26a);
+  lamps.heads.material.color.setRGB(1, 0.76, 0.42).multiplyScalar(lerp(0.35, 1, lightUp));
+  lampGlowMat.opacity = lightUp * 0.30;
+  alcatraz.lightHouse.material.color.setRGB(1, 0.92, 0.75).multiplyScalar(lerp(0.4, 1, lightUp));
+  towerSouth.userData.beacon.material.color.setRGB(1, 0.16, 0.1).multiplyScalar(lerp(0.5, 1, lightUp));
+  towerNorth.userData.beacon.material.color.setRGB(1, 0.16, 0.1).multiplyScalar(lerp(0.5, 1, lightUp));
+  // the towers are floodlit from below — without this the bridge disappears at night
+  const flood = lightUp * 0.42;
+  steelMat.emissive.setRGB(0.85, 0.30, 0.18).multiplyScalar(flood);
+  steelDark.emissive.setRGB(0.70, 0.24, 0.14).multiplyScalar(flood * 0.6);
+  cableMat.emissive.setRGB(0.80, 0.28, 0.17).multiplyScalar(flood * 0.5);
+
+  // ── the sea takes its cue from the sky ──
+  seaUniforms.uDeep.value.setHex(0x0a2a30).lerp(tmpB.setHex(0x04070c), nightF * 0.85).multiply(tmpB.setRGB(...w.tint));
+  seaUniforms.uShallow.value.setHex(0x1c5a55).lerp(tmpB.setHex(0x0a1a24), nightF * 0.8).multiply(tmpB.setRGB(...w.tint));
+
+  puddleMat.opacity = (state.weather === 'storm' ? 0.85 : 0);
+  roadMat.roughness = state.weather === 'storm' ? 0.24 : 0.92;
+  roadMat.metalness = state.weather === 'storm' ? 0.35 : 0.02;
+  roadMat.color.setScalar(state.weather === 'storm' ? 0.55 : 1.0);
+  seaUniforms.uRain.value = w.rain;
+
+  return { nightF, elev, hour, sunUp };
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   UI
+   ═══════════════════════════════════════════════════════════════════════════ */
+const $ = (id) => document.getElementById(id);
+const vFog = $('v-fog'), vTraffic = $('v-traffic'), vWaves = $('v-waves'),
+      vWhales = $('v-whales'), vComet = $('v-comet'), tod = $('tod');
+const bComet = $('b-comet');
+
+$('s-fog').addEventListener('input', e => {
+  state.fog = e.target.value / 100;
+  vFog.innerHTML = `${e.target.value}<small>%</small>`;
+});
+$('s-traffic').addEventListener('input', e => {
+  state.traffic = e.target.value / 100;
+  vTraffic.innerHTML = `${e.target.value}<small>%</small>`;
+  setTrafficDensity(state.traffic);
+});
+$('s-waves').addEventListener('input', e => {
+  state.waves = e.target.value / 100;
+  vWaves.innerHTML = `${e.target.value}<small>%</small>`;
+});
+$('s-time').addEventListener('input', e => {
+  state.timeOfDay = e.target.value / 1000;
+  envDirty = true;
+});
+for (const b of document.querySelectorAll('#seg button')){
+  b.addEventListener('click', () => {
+    document.querySelectorAll('#seg button').forEach(x => x.classList.remove('on'));
+    b.classList.add('on');
+    state.weather = b.dataset.w;
+    envDirty = true;
+  });
+}
+$('b-whales').addEventListener('click', spawnPod);
+bComet.addEventListener('click', launchComet);
+$('fold').addEventListener('click', () => {
+  const p = $('panel');
+  p.classList.toggle('closed');
+  $('fold').innerHTML = p.classList.contains('closed') ? '&#10095;' : '&#10094;';
+});
+function updateWhaleReadout(){
+  const n = whales.length;
+  vWhales.textContent = n === 0 ? '0 in bay' : n === 1 ? '1 in bay' : `${n} in bay`;
+}
+
+addEventListener('resize', () => {
+  camera.aspect = innerWidth / innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+  sprayMat.uniforms.uPix.value = renderer.getPixelRatio();
+  rainMat.uniforms.uPix.value = renderer.getPixelRatio();
+});
+addEventListener('webglcontextlost', (e) => {
+  e.preventDefault();
+  $('boot').classList.remove('gone');
+  $('boot').firstChild.textContent = 'Graphics context lost — reload the tab';
+});
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   FRAME
+   ═══════════════════════════════════════════════════════════════════════════ */
+const clock = new THREE.Clock();
+let envDirty = true;
+let envTimer = 0;
+let fpsAcc = 0, fpsFrames = 0;
+const fpsEl = $('fps');
+
+function frame(){
+  const dt = Math.min(clock.getDelta(), 0.05);
+  const t = clock.getElapsedTime();
+
+  const sky = updateSky(dt);
+
+  // wave amplitude: the slider is the sea state, weather multiplies it
+  const w = WEATHER[state.weather];
+  const amp = (0.30 + state.waves * 2.7) * w.waveBoost;   // 5.5m peak in a storm, not 9
+  seaUniforms.uTime.value = t;
+  seaUniforms.uWaveAmp.value = amp;
+  seaUniforms.uSeaState.value = state.waves * w.waveBoost;
+  seaUniforms.uChop.value = 0.28 + state.waves * 0.75;
+  seaUniforms.uFoam.value = 0.12 + state.waves * 1.05 + (state.weather === 'storm' ? 0.3 : 0);
+
+  fogUniforms.uCamPos.value.copy(camera.position);
+  fogUniforms.uFogTime.value = t;
+  fogUniforms.uInvView.value.copy(camera.matrixWorld);
+
+  // lightning
+  if (state.weather === 'storm'){
+    nextStrike -= dt;
+    if (nextStrike <= 0){
+      strike();
+      nextStrike = 2.5 + Math.random() * 7;
+    }
+    state.flash = Math.max(0, state.flash - dt * (state.flash > 0.75 ? 2.2 : 4.5));
+    if (state.flash > 0.6 && Math.random() < 0.25) state.flash = 1;   // the double-tap
+    bolt.material.opacity = clamp(state.flash * 1.4, 0, 1);
+    flashLight.intensity = state.flash * 6.5;
+  } else {
+    state.flash = 0;
+    bolt.material.opacity = 0;
+    flashLight.intensity = 0;
+  }
+  skyUniforms.uFlash.value = state.flash * 0.55;
+
+  // rain follows the camera so it never runs out
+  rainMat.uniforms.uTime.value = t;
+  rainMat.uniforms.uAmount.value = w.rain;
+  rainMat.uniforms.uOrigin.value.set(camera.position.x, 0, camera.position.z);
+  rain.visible = w.rain > 0;
+  rain.position.set(0, 0, 0);
+  rainMat.uniforms.uTint.value.copy(horizonRef).lerp(tmpB.setHex(0xffffff), 0.35);
+
+  updateTraffic(dt, sky.nightF);
+  updateVessels(t, amp);
+  updateBirds(t, dt);
+  updateWhales(t, dt, amp);
+  updateSpray(dt);
+  updateComet(dt);
+  updateWisps(t, dt, clamp(state.fog * w.fogBoost, 0, 1.2), fogCol);
+
+  // tower beacons blink, as they do
+  const blink = (Math.sin(t * 1.6) > 0.7) ? 1 : 0.25;
+  towerSouth.userData.beacon.scale.setScalar(0.7 + blink * 0.6);
+  towerNorth.userData.beacon.scale.setScalar(0.7 + blink * 0.6);
+
+  // comet only after dusk
+  const nightOK = sky.nightF > 0.35;
+  bComet.disabled = !nightOK;
+  vComet.textContent = comet.active ? 'inbound' : (nightOK ? 'ready' : 'after dusk');
+  tod.textContent = todLabel(sky.hour, sky.elev);
+
+  skyDome.position.copy(camera.position);
+  skyDome.scale.setScalar(24000);
+
+  // the sea's polar grid rides with the camera — detail is always underfoot.
+  // Waves are evaluated in world space, so the surface itself never moves.
+  sea.position.set(camera.position.x, 0, camera.position.z);
+  hazeBand.position.set(camera.position.x, 240, camera.position.z);
+  hazeBandMat.uniforms.uCol.value.copy(fogCol);
+  hazeBandMat.uniforms.uStrength.value = clamp(0.30 + state.fog * 0.40 + WEATHER[state.weather].cool * 0.25, 0, 0.92);
+
+  envTimer += dt;
+  if (envDirty && envTimer > 0.20){
+    envTimer = 0;
+    envDirty = false;
+    refreshEnvironment();
+  }
+
+  controls.update();
+  renderer.render(scene, camera);
+
+  fpsAcc += dt; fpsFrames++;
+  if (fpsAcc > 0.5){
+    fpsEl.textContent = `${Math.round(fpsFrames / fpsAcc)} fps · ${renderer.info.render.calls} draws`;
+    fpsAcc = 0; fpsFrames = 0;
+  }
+  requestAnimationFrame(frame);
+}
+
+/* a hatch for the console, and for anything driving this from outside */
+window.strait = { state, scene, renderer, camera, controls, whales, comet, spawnPod, launchComet, WEATHER };
+
+/* first light */
+refreshEnvironment();
+updateWhaleReadout();
+renderer.compile(scene, camera);
+requestAnimationFrame(frame);
+setTimeout(() => $('boot').classList.add('gone'), 420);
+</script>
