@@ -8,7 +8,7 @@ description: Use when a deliverable needs real media — imagery, video, audio, 
 Real materials, generated on demand. **REQUIRED BACKGROUND:** fable-core (verify what you generate — view every asset before integrating). Design judgment for how assets sit on a page lives in fable-design.
 
 ## The capability
-- Higgsfield CLI (`hf`, `higgs`; `@higgsfield/cli`, global npm) is installed and OAuth-authenticated. It covers **image, video, audio, 3D, and speech** — not just image. Placeholder imagery is a choice, not a constraint: generate the real thing. Real photography is the single biggest un-AI-ish upgrade to a page.
+- Higgsfield CLI (`@higgsfield/cli`, global npm) is installed and OAuth-authenticated. The command is **`higgs`** (long form `higgsfield`) — `hf` is NOT installed as an alias, so never call `hf`. It covers **image, video, audio, 3D, and speech** — not just image. Placeholder imagery is a choice, not a constraint: generate the real thing. Real photography is the single biggest un-AI-ish upgrade to a page.
 - Key subcommands: `generate`, `model list/get`, `upload`, `soul-id`, `product-photoshoot`, `marketing-studio`, `voices`, `website`, `game`, `preset`, `workflow`, `account status`.
 
 ## Director, not operator
@@ -17,7 +17,7 @@ Real materials, generated on demand. **REQUIRED BACKGROUND:** fable-core (verify
 - Cost is a constraint to stay aware of, never what picks the asset. Do not reach for a pricier model without reason; equally, never let price push a job toward the wrong asset. Choose on fit, then check price.
 
 ## Cost discipline
-- **Always run `hf generate cost <model> --prompt "..." [params]` before a batch.** Costs scale with duration, resolution, and quality — listed defaults are a floor, not a quote. `hf model get <model>` shows params and defaults.
+- **Always run `higgs generate cost <model> --prompt "..." [params]` before a batch.** Costs scale with duration, resolution, and quality — listed defaults are a floor, not a quote. `higgs model get <model>` shows params and defaults.
 
 ## Image routing (cost/image at defaults)
 - `text2image_soul_v2` (0.12) — volume photography (people, product, lifestyle) and any batch that must read as one shoot.
@@ -34,7 +34,7 @@ Real materials, generated on demand. **REQUIRED BACKGROUND:** fable-core (verify
 ## Audio, 3D, speech
 - `seed_audio` (0.1) cheap SFX · `sonilo_music` and `mirelo_text_to_audio` (need `--duration`).
 - `tripo_3d` (5) text→3D · `image_to_3d` and `sam_3_3d` (need `--image-references`) · `3d_rigging` (needs `--model-url`).
-- `text2speech_v2` and `inworld_text_to_speech` (need voice params; see `hf voices`).
+- `text2speech_v2` and `inworld_text_to_speech` (need voice params; see `higgs voices`).
 
 ## One shoot, one grade — consistency is the craft
 - A batch sharing an identical art-direction suffix (same backdrop, same light, same camera angle) reads as one real photo shoot; without it, assets read as scattered stock. This applies across media: a video loop and the stills around it need matching light and grade.
