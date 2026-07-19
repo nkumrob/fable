@@ -6,14 +6,16 @@ This library **grows**: every great example you study deposits its moves onto th
 
 ---
 
-## Register 1 — Trust / calm
-*plumber, clinic, law, finance, trades, health, insurance.* Reference tier: siteinspire-class. Bar: a conservative paying client signs it without a smile.
-- **Type**: sober grotesk or humanist sans (real, licensed-feel, e.g. Inter/Libre Franklin/IBM Plex Sans); a serious serif for headings only if it stays sober. Never novelty/toy faces.
-- **Palette**: clean white or a real category ground; ONE restrained accent reserved for the primary action. No beige-by-habit.
-- **Layout**: hairline structure, generous but never loose, real headings (no kickers, no 01/02). Institutional/editorial calm.
-- **Signature move (quiet)**: a domain-true artifact — a rate board, a labeled pier/foundation cross-section, a kiln log, a coverage map. Proof of expertise, not decoration.
-- **Motion**: near zero. Hover/focus states, one ~300ms reveal at most. WebGL/scroll-choreography here is overkill that spends trust.
-- **Assets**: real job-site/crew/interior photography in one grade is the single biggest upgrade.
+## Register 1 — Trust / calm (local & small business)
+*plumber, clinic, law, dentist, trades, salon, café, local contractor.* Reference tier: an elegant minimal studio site (Velorah-baseline), NOT a municipal form. Bar: a homeowner trusts it instantly AND it visibly looks like someone with taste made it.
+- **THE TWO TRAPS (both are failure).** (1) *Basic* — a tidy wireframe, generic clean template, no POV. (2) *Utilitarian document* — rendering a local business as an official form: hairline ledgers, spec sheets, and especially a **DATA TABLE for a menu or price list**. A table is not a good way to show a menu or rates; it reads basic and utilitarian. **Local does not mean basic, and calm does not mean a spreadsheet. Minimal ≠ basic.**
+- **Layout — minimal, cinematic, greatly sectioned.** Generous whitespace, one clear idea per section, alternating light/dark grounds for rhythm, strong composition. Real photography used LARGE and cinematically (full-bleed hero with a scrim, big framed section images), never plopped thumbnails. This is the Velorah baseline adapted to a local business.
+- **Present information as designed sections, not tables.** A menu or price list becomes an airy, spacious list — item name in the display face, a quiet one-line description, the price — with generous vertical rhythm and light separators. Designed, not tabulated.
+- **Type**: clean confident grotesk (Inter) for body + a cinematic display serif (Instrument Serif) or a strong grotesk for headings. Elegance comes from scale, spacing, and restraint — never a novelty/toy face.
+- **Palette**: calm and premium; one restrained accent. Alternate a light body with one dark section for section rhythm. No beige-by-habit.
+- **Signature move**: a beautiful minimal hero (a full-bleed photograph with one elegant line over it) plus one memorable calm section — an airy honest price list, a real crew you can see, a single expressive statement. Quiet, not loud.
+- **Motion**: restrained and elegant — a fade-rise on scroll, hover states. Reduced-motion safe. No spectacle, but never dead.
+- **Assets**: real crew/job/interior photography in one grade, used large and cinematically, is the biggest upgrade.
 
 ## Register 2 — Editorial / brand conviction
 *restaurant, culture, hospitality, fashion, a bold local brand.* Reference tier: motionsites / Nash & Smashed / Lantern-class.

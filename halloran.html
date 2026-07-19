@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Halloran — Plumbing you don't have to think about. Greater Providence since 1988.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<script>(function(){try{var t=localStorage.getItem('hal');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}})();</script>
+<style>
+:root{
+  --paper:#F6F5F1; --panel:#FFFFFF; --ink:#191813; --muted:#66645B; --faint:#96948A;
+  --line:#E6E4DD; --copper:#B4622C;
+  --ink-dark:#141310; --paper-dark:#F3F1EA; --muted-dark:#B4B1A5; --line-dark:#2E2C25; --copper-dark:#D2894F;
+  --disp:"Instrument Serif",Georgia,serif; --body:"Inter",system-ui,sans-serif;
+}
+:root[data-theme="dark"]{
+  --paper:#141310; --panel:#1A1815; --ink:#F1EFE8; --muted:#A6A399; --faint:#6E6C63;
+  --line:#2C2A23; --copper:#D2894F;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.6;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+img{display:block;max-width:100%}
+.wrap{max-width:1120px;margin:0 auto;padding:0 32px}
+.serif{font-family:var(--disp);font-weight:400;letter-spacing:-.005em;line-height:1.02}
+.copper{color:var(--copper)}
+.num{font-variant-numeric:tabular-nums}
+
+.glass{background:rgba(255,255,255,.06);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.16);border-radius:999px}
+
+/* nav */
+nav.top{position:fixed;top:0;left:0;right:0;z-index:50}
+nav.top .in{display:flex;align-items:center;gap:24px;max-width:1120px;margin:0 auto;padding:22px 32px}
+nav.top .mk{font-family:var(--disp);font-size:26px;color:#fff;letter-spacing:-.01em}
+nav.top .mk sup{font-size:11px;font-family:var(--body)}
+nav.top ul{display:flex;gap:26px;list-style:none;margin-left:14px}
+nav.top ul a{font-size:14px;color:rgba(255,255,255,.72)}
+nav.top ul a:hover{color:#fff}
+nav.top .sp{flex:1}
+nav.top .call{display:inline-flex;align-items:center;gap:8px;color:#fff;font-weight:500;font-size:14.5px;padding:10px 20px}
+nav.top .call:hover{background:rgba(255,255,255,.12)}
+@media(max-width:820px){nav.top ul{display:none}}
+
+/* hero */
+.hero{position:relative;min-height:100vh;display:flex;align-items:flex-end;overflow:hidden;background:#141310}
+.hero img.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 40%}
+.hero .scrim{position:absolute;inset:0;background:linear-gradient(180deg,rgba(15,14,11,.55) 0%,rgba(15,14,11,.1) 32%,rgba(15,14,11,.35) 68%,rgba(15,14,11,.92) 100%)}
+.hero .in{position:relative;z-index:2;width:100%;padding:0 0 76px}
+.hero h1{color:#fff;font-size:clamp(2.7rem,6vw,5rem);max-width:15ch}
+.hero h1 em{font-style:italic;color:rgba(255,255,255,.62)}
+.hero .lede{color:rgba(255,255,255,.78);font-size:clamp(1rem,1.4vw,1.2rem);max-width:38ch;margin-top:22px}
+.hero .cta{display:flex;align-items:center;gap:26px;margin-top:34px;flex-wrap:wrap}
+.hero .book{display:inline-flex;align-items:center;gap:9px;background:#fff;color:#141310;font-weight:600;font-size:15px;padding:15px 26px;border-radius:999px}
+.hero .book:hover{transform:translateY(-1px)}
+.hero .phone{color:#fff;font-weight:500}
+.hero .phone .n{font-size:20px;font-weight:600}
+.hero .phone small{display:block;color:rgba(255,255,255,.6);font-size:12px;margin-top:2px}
+.hero .strip{position:relative;z-index:2;border-top:1px solid rgba(255,255,255,.14);margin-top:0}
+.hero .strip .row{display:flex;gap:40px;padding:20px 0;flex-wrap:wrap}
+.hero .strip .row span{color:rgba(255,255,255,.72);font-size:13.5px}
+.hero .strip b{color:#fff;font-weight:600}
+
+/* generic section */
+.sec{padding:clamp(80px,11vw,150px) 0}
+.eyebrow{font-family:var(--disp);font-style:italic;font-size:20px;color:var(--copper);margin-bottom:22px}
+.big{font-size:clamp(2rem,4vw,3.3rem);max-width:20ch}
+.lead{color:var(--muted);font-size:clamp(1.05rem,1.5vw,1.3rem);max-width:44ch;margin-top:24px;line-height:1.5}
+
+/* statement */
+.state .big{max-width:22ch}
+.state .rule{width:64px;height:2px;background:var(--copper);margin-top:40px}
+
+/* services */
+.svc{border-top:1px solid var(--line)}
+.svc .row{display:grid;grid-template-columns:0.9fr 1.1fr;gap:clamp(30px,5vw,80px);align-items:center;padding:clamp(48px,6vw,76px) 0;border-bottom:1px solid var(--line)}
+.svc .row.rev{grid-template-columns:1.1fr 0.9fr}
+.svc .row.rev .txt{order:2}.svc .row.rev .ph{order:1}
+.svc .ph{border-radius:8px;overflow:hidden;background:var(--panel)}
+.svc .ph img{width:100%;aspect-ratio:5/4;object-fit:cover;filter:saturate(.9)}
+.svc h3{font-family:var(--disp);font-size:clamp(1.8rem,3vw,2.6rem);letter-spacing:-.01em}
+.svc p{color:var(--muted);margin-top:16px;font-size:17px;max-width:40ch}
+.svc .li{margin-top:22px;display:flex;flex-wrap:wrap;gap:8px 22px}
+.svc .li span{font-size:14.5px;color:var(--ink);position:relative;padding-left:16px}
+.svc .li span::before{content:"";position:absolute;left:0;top:8px;width:6px;height:6px;border-radius:50%;background:var(--copper)}
+@media(max-width:760px){.svc .row,.svc .row.rev{grid-template-columns:1fr;gap:26px}.svc .row.rev .txt{order:1}.svc .row.rev .ph{order:2}}
+
+/* pricing — dark, airy, no table */
+.price{background:var(--ink-dark);color:var(--paper-dark)}
+.price .eyebrow{color:var(--copper-dark)}
+.price h2{color:#fff;font-size:clamp(2rem,4vw,3.2rem);max-width:16ch}
+.price .note{color:var(--muted-dark);max-width:42ch;margin-top:20px;font-size:17px}
+.price .list{margin-top:56px;max-width:820px}
+.price .item{display:flex;align-items:baseline;gap:20px;padding:26px 0;border-bottom:1px solid var(--line-dark)}
+.price .item:first-child{border-top:1px solid var(--line-dark)}
+.price .item .name{font-family:var(--disp);font-size:clamp(1.4rem,2.4vw,2rem);color:#fff;letter-spacing:-.01em;flex:none}
+.price .item .desc{color:var(--muted-dark);font-size:14.5px;flex:1;padding-bottom:3px}
+.price .item .amt{font-size:clamp(1.3rem,2vw,1.7rem);font-weight:600;color:#fff;white-space:nowrap}
+.price .item .amt .from{font-size:12px;font-weight:400;color:var(--muted-dark)}
+.price .foot{margin-top:34px;color:var(--muted-dark);font-size:15px}
+.price .foot b{color:#fff;font-weight:600}
+@media(max-width:640px){.price .item{flex-wrap:wrap;gap:6px}.price .item .desc{flex-basis:100%;order:3}.price .item .amt{margin-left:auto}}
+
+/* trust band */
+.trust{background:var(--panel);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.trust .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:0}
+.trust .c{padding:8px 30px 8px 0}
+.trust .c .n{font-family:var(--disp);font-size:clamp(2.2rem,4vw,3.2rem);color:var(--ink);line-height:1}
+.trust .c .l{color:var(--muted);font-size:14.5px;margin-top:8px}
+@media(max-width:700px){.trust .grid{grid-template-columns:1fr 1fr;gap:36px 0}}
+
+/* reviews */
+.revs .grid{display:grid;grid-template-columns:1fr 1fr;gap:clamp(30px,5vw,64px);margin-top:56px}
+.rev blockquote{font-family:var(--disp);font-size:clamp(1.4rem,2.2vw,1.9rem);line-height:1.3;letter-spacing:-.005em}
+.rev .by{margin-top:20px;color:var(--muted);font-size:14.5px}
+.rev .by b{color:var(--ink);font-weight:600}
+@media(max-width:760px){.revs .grid{grid-template-columns:1fr;gap:44px}}
+
+/* closing */
+.close{position:relative;overflow:hidden;background:#141310}
+.close img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 35%;opacity:.5}
+.close .scrim{position:absolute;inset:0;background:linear-gradient(180deg,rgba(15,14,11,.72),rgba(15,14,11,.88))}
+.close .in{position:relative;z-index:2;text-align:center;padding:clamp(90px,12vw,150px) 0}
+.close h2{color:#fff;font-size:clamp(2.2rem,4.4vw,3.6rem);max-width:18ch;margin:0 auto}
+.close .p{color:rgba(255,255,255,.78);margin:22px auto 0;max-width:40ch}
+.close .n{font-family:var(--disp);color:#fff;font-size:clamp(2rem,3.4vw,2.8rem);margin-top:30px}
+.close .book{display:inline-flex;align-items:center;gap:9px;background:#fff;color:#141310;font-weight:600;font-size:15px;padding:15px 28px;border-radius:999px;margin-top:26px}
+
+/* footer */
+footer{padding:56px 0 44px}
+.foot{display:flex;justify-content:space-between;gap:30px;flex-wrap:wrap;align-items:flex-start}
+.foot .mk{font-family:var(--disp);font-size:26px}
+.foot .s{color:var(--muted);font-size:14px;margin-top:6px;max-width:30ch}
+.foot .col h4{font-size:13px;font-weight:600;color:var(--faint);margin-bottom:12px}
+.foot .col div{font-size:14.5px;color:var(--muted);padding:3px 0}
+.foot .ph{font-family:var(--disp);color:var(--copper);font-size:24px}
+.legal{margin-top:44px;padding-top:20px;border-top:1px solid var(--line);color:var(--faint);font-size:13px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+
+.tog{position:fixed;right:20px;bottom:20px;z-index:60;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--panel);color:var(--ink);display:grid;place-items:center;cursor:pointer;box-shadow:0 6px 20px -8px rgba(0,0,0,.3)}
+
+.rv{opacity:0;transform:translateY(18px)}
+.js .rv{transition:opacity .7s cubic-bezier(.2,.6,.2,1),transform .7s cubic-bezier(.2,.6,.2,1)}
+.rv.in{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}.rv{opacity:1!important;transform:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<nav class="top">
+  <div class="in">
+    <span class="mk">Halloran<sup>®</sup></span>
+    <ul>
+      <li><a href="#work">What we do</a></li>
+      <li><a href="#rates">Pricing</a></li>
+      <li><a href="#area">Service area</a></li>
+      <li><a href="#say">Reviews</a></li>
+    </ul>
+    <span class="sp"></span>
+    <a class="call glass num" href="tel:14015550142">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3 19.5 19.5 0 0 1-6-6 19.8 19.8 0 0 1-3-8.6A2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2Z"/></svg>
+      (401) 555-0142
+    </a>
+  </div>
+</nav>
+
+<header class="hero">
+  <img class="bg" src="assets/hal-crew.jpg" alt="A Halloran plumber arriving for a scheduled visit">
+  <div class="scrim"></div>
+  <div class="wrap in">
+    <h1 class="serif">Plumbing you don't have to <em>think about.</em></h1>
+    <p class="lede">A family shop in Greater Providence since 1988. We answer the phone, arrive in the window we gave you, and quote the price before we start.</p>
+    <div class="cta">
+      <a class="book" href="#rates">See what we charge</a>
+      <div class="phone"><span class="n num">(401) 555-0142</span><small>Answered live, 24 hours</small></div>
+    </div>
+    <div class="strip"><div class="wrap" style="padding:0"><div class="row">
+      <span><b>Licensed</b> &nbsp;RI Master #4821</span>
+      <span><b>Insured</b> &nbsp;$2M liability</span>
+      <span><b>Family owned</b> &nbsp;since 1988</span>
+      <span><b>No subcontractors</b> &nbsp;ever</span>
+    </div></div></div>
+  </div>
+</header>
+
+<section class="sec state">
+  <div class="wrap">
+    <div class="eyebrow rv">The promise</div>
+    <h2 class="serif big rv">The price we quote is the price you pay. No trip fees, no surprises at the door.</h2>
+    <p class="lead rv">One plumber owns your job start to finish. The person who quotes it is the person who fixes it and cleans up after. That is the whole company in one sentence.</p>
+    <div class="rule rv"></div>
+  </div>
+</section>
+
+<section class="svc" id="work">
+  <div class="wrap">
+    <div class="row">
+      <div class="txt rv">
+        <h3 class="serif">When it can't wait.</h3>
+        <p>Burst pipes, no hot water, a drain backing up on a Sunday. You call, a person answers, and we walk you to the shutoff while we head over.</p>
+        <div class="li"><span>Burst &amp; frozen pipes</span><span>Sewer backups</span><span>No hot water</span><span>24-hour line</span></div>
+      </div>
+      <div class="ph rv"><img src="assets/hal-work.jpg" alt="Copper pipe work under a sink"></div>
+    </div>
+    <div class="row rev">
+      <div class="txt rv">
+        <h3 class="serif">Water heaters &amp; the everyday.</h3>
+        <p>Tank and tankless sized to your household, drains cleared and cameraed to the street, faucets and toilets and the small jobs done properly the first time.</p>
+        <div class="li"><span>Heater install</span><span>Drain &amp; sewer</span><span>Fixtures</span><span>Repiping &amp; gas</span></div>
+      </div>
+      <div class="ph rv"><img src="assets/hal-install.jpg" alt="A finished water heater installation"></div>
+    </div>
+  </div>
+</section>
+
+<section class="sec price" id="rates">
+  <div class="wrap">
+    <div class="eyebrow rv">Straight pricing</div>
+    <h2 class="serif rv">What the common jobs run.</h2>
+    <p class="note rv">Real numbers, quoted in writing before we start. Bigger work is priced on site, never over the phone.</p>
+    <div class="list num">
+      <div class="item rv"><span class="name serif">Drain &amp; sewer clearing</span><span class="desc">Any single line, with a camera pass</span><span class="amt">$189</span></div>
+      <div class="item rv"><span class="name serif">Water heater, installed</span><span class="desc">40 gallon, permit and haul-away included</span><span class="amt">$1,650</span></div>
+      <div class="item rv"><span class="name serif">Sump pump replacement</span><span class="desc">New pump and check valve, tested under load</span><span class="amt">$875</span></div>
+      <div class="item rv"><span class="name serif">Faucet or fixture swap</span><span class="desc">Kitchen or bath, supply lines included</span><span class="amt">$240</span></div>
+      <div class="item rv"><span class="name serif">Sewer camera inspection</span><span class="desc">Full lateral, recording sent to you</span><span class="amt">$265</span></div>
+      <div class="item rv"><span class="name serif">Whole-home repipe</span><span class="desc">Copper or PEX, quoted on site</span><span class="amt">$4,900 <span class="from">from</span></span></div>
+    </div>
+    <div class="foot rv"><b>No trip fee for scheduled visits.</b> Parts at cost, itemized on your invoice. After-hours call-out is $145, applied to the repair.</div>
+  </div>
+</section>
+
+<section class="trust">
+  <div class="wrap sec" style="padding-top:clamp(56px,7vw,90px);padding-bottom:clamp(56px,7vw,90px)">
+    <div class="grid">
+      <div class="c rv"><div class="n num">37</div><div class="l">Years in the neighborhood</div></div>
+      <div class="c rv"><div class="n num">1</div><div class="l">Plumber per job, start to finish</div></div>
+      <div class="c rv"><div class="n num">2 hr</div><div class="l">Arrival windows, not "today"</div></div>
+      <div class="c rv"><div class="n num">24/7</div><div class="l">A real person answers</div></div>
+    </div>
+  </div>
+</section>
+
+<section class="sec revs" id="say">
+  <div class="wrap">
+    <div class="eyebrow rv">In their words</div>
+    <h2 class="serif big rv">Most of our work comes from someone telling a neighbor.</h2>
+    <div class="grid">
+      <div class="rev rv">
+        <blockquote class="serif">"Quoted $189 to clear the main on the phone and that is exactly what I paid, even though it took two hours and a camera."</blockquote>
+        <div class="by"><b>Denise R.</b> &nbsp;Sewer clearing, Pawtucket</div>
+      </div>
+      <div class="rev rv">
+        <blockquote class="serif">"Called at eleven at night with a burst line. Someone answered, walked me to the shutoff, and it was fixed by nine the next morning."</blockquote>
+        <div class="by"><b>Marcus T.</b> &nbsp;Emergency repair, Cranston</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="close" id="book">
+  <img src="assets/hal-install.jpg" alt="">
+  <div class="scrim"></div>
+  <div class="wrap in">
+    <h2 class="serif">Have a leak, a clog, or no hot water?</h2>
+    <p class="p">Tell us what's going on. We'll give you a window and a number before we pick up a wrench.</p>
+    <div class="n num">(401) 555-0142</div>
+    <br>
+    <a class="book" href="tel:14015550142">Book a visit</a>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="foot">
+      <div>
+        <div class="mk">Halloran<sup style="font-size:11px">®</sup></div>
+        <div class="s">Plumbing &amp; drain for Greater Providence, family owned since 1988.</div>
+        <div class="ph num" style="margin-top:14px">(401) 555-0142</div>
+      </div>
+      <div class="col"><h4>Hours</h4><div class="num">Mon–Fri &nbsp;7–6</div><div class="num">Saturday &nbsp;8–2</div><div>Emergency &nbsp;24 / 7</div></div>
+      <div class="col"><h4>Shop</h4><div>142 Douglas Avenue</div><div>Providence, RI 02908</div><div class="num">Master #RI-MP-4821</div></div>
+      <div class="col"><h4>Service</h4><div>Providence County</div><div>&amp; the East Bay</div><div>Licensed &amp; insured</div></div>
+    </div>
+    <div class="legal">
+      <span>© 2026 Halloran Plumbing &amp; Drain, Inc.</span>
+      <span>Backflow certified · Lead-safe · EPA compliant</span>
+    </div>
+  </div>
+</footer>
+
+<button class="tog" id="tog" aria-label="Toggle theme">
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6L19 19M19 5l-1.4 1.4M6.4 17.6L5 19"/></svg>
+</button>
+
+<script>
+document.body.classList.add('js');
+var root=document.documentElement, tg=document.getElementById('tog');
+tg.addEventListener('click',function(){var n=root.getAttribute('data-theme')==='dark'?'light':'dark';root.setAttribute('data-theme',n);try{localStorage.setItem('hal',n)}catch(e){}});
+if(!matchMedia('(prefers-reduced-motion:reduce)').matches){
+  var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{threshold:.12});
+  document.querySelectorAll('.rv').forEach(function(el){io.observe(el)});
+}else{document.querySelectorAll('.rv').forEach(function(el){el.classList.add('in')})}
+</script>
+</body>
+</html>
